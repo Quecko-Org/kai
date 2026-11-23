@@ -443,6 +443,18 @@
       overflow: hidden;
     }
 
+    .wl-disclaimer {
+      font-size: 14px;
+      line-height: 1.6;
+      color: rgba(19, 31, 31, 0.8);
+      margin: 0 0 22px;
+    }
+
+    .wl-disclaimer strong {
+      font-weight: 600;
+      color: var(--light-text);
+    }
+
     .wl-submit {
       width: 100%;
       font-family: var(--font-body);
@@ -685,6 +697,15 @@
           <input type="checkbox" id="marketingConsent" name="marketingConsent" />
           <label for="marketingConsent">I agree to receive marketing emails from Kai. I can unsubscribe at any time. Read our <a href="privacy-notice.html">Privacy Notice</a>.</label>
         </div>
+
+        <p class="wl-disclaimer">
+          <strong>Important:</strong> The Kai platform is currently under
+          development and is not live. The waitlist is for people who want to be
+          notified when Kai launches. Availability will depend on your country of
+          residence and on Kai holding the required licence in that country.
+          Submitting this form does not create any obligation to provide you with
+          access to the Kai platform or its services.
+        </p>
 
         <button type="submit" class="wl-submit" id="submitBtn">Become the First</button>
         <p class="wl-note">All fields marked * are required. The marketing box is optional.</p>
