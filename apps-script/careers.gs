@@ -223,7 +223,7 @@ function doPost(e) {
       const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
       const row = headers.map(function (header) {
         const key = String(header).trim();
-        return values.hasOwnProperty(key) ? values[key] : "";
+        return values.hasOwnProperty(key) ? sheetSafe(values[key]) : "";
       });
       sheet.appendRow(row);
     } catch (err) {
@@ -308,6 +308,24 @@ function underscore(value) {
   return String(value)
     .replace(/[^A-Za-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
+}
+
+/**
+ * Google Sheets reads a value that begins with = + - or @ as a formula. Two
+ * consequences, both real:
+ *   - a phone number such as "+357 ..." is parsed and lands as #ERROR!
+ *   - a crafted field such as =IMPORTXML(...) would RUN inside the sheet when
+ *     somebody opens it, and could send the sheet's contents to a third party
+ * A leading apostrophe tells Sheets the value is text. It is consumed on
+ * entry, so it does not become part of the stored value.
+ */
+function sheetSafe(value) {
+  const text = value === null || value === undefined ? "" : String(value);
+  const first = text.charAt(0);
+  if (first === "=" || first === "+" || first === "-" || first === "@") {
+    return "'" + text;
+  }
+  return text;
 }
 
 function safe(value) {
