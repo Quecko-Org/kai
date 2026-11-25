@@ -107,6 +107,17 @@ function doGet() {
     out.checks.sheetError = String(err);
   }
 
+  // Can this account send mail at all? If Gmail is switched off for the
+  // account, or the send scope was never granted, this throws rather than
+  // returning a number, and that is the whole answer.
+  try {
+    out.checks.mailQuotaRemaining = MailApp.getRemainingDailyQuota();
+    out.checks.notifyList = NOTIFY;
+  } catch (err) {
+    out.ok = false;
+    out.checks.mailError = String(err);
+  }
+
   return reply(out);
 }
 
@@ -233,13 +244,20 @@ function doPost(e) {
     // ── 7. notify both addresses ──────────────────────────────────────────
     // A mail failure must not tell the applicant their application was lost:
     // the file and the row are already stored at this point.
+    let notified = false;
+    let notifyError = "";
     try {
       notify(values, fileUrl);
+      notified = true;
     } catch (err) {
-      console.error("notification failed: " + err);
+      notifyError = String(err);
+      console.error("notification failed: " + notifyError);
     }
 
-    return reply({ ok: true });
+    // The applicant is told their application was received either way, because
+    // it was: the file and the row are already stored. The extra field is for
+    // us, so a missing notification can be seen instead of guessed at.
+    return reply({ ok: true, notified: notified, notifyError: notifyError });
   } catch (err) {
     return reply({ ok: false, error: "server_error", detail: String(err) });
   }
@@ -338,6 +356,22 @@ function authorize() {
   DriveApp.getFolderById(FOLDER_ID).getName();
   SpreadsheetApp.openById(SHEET_ID).getName();
   console.log("authorized");
+}
+
+/**
+ * Run this from the editor to test the notification step on its own.
+ * Whatever Google objects to appears in the execution log with its real
+ * message. It sends one short email and touches nothing else.
+ */
+function testMail() {
+  console.log("remaining daily quota: " + MailApp.getRemainingDailyQuota());
+  MailApp.sendEmail({
+    to: NOTIFY.join(","),
+    name: "Kai Careers",
+    subject: "Kai careers - notification test",
+    body: "Test of the notification step only. No application was submitted.",
+  });
+  console.log("sent to: " + NOTIFY.join(", "));
 }
 
 function reply(body) {
