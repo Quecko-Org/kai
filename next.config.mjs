@@ -1,17 +1,19 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Static export. Every page here is static content; the two forms talk to
-  // Google Apps Script from the browser, so nothing needs a Node server. This
-  // runs on any host, including the current S3 + CloudFront setup.
-  output: "export",
+  // Standard Next.js server build: `npm run build` writes .next/ and
+  // `npm start` (next start, port 3000 unless PORT is set) serves the site.
+  // Every page is still rendered once at build time; the two forms talk to
+  // Google Apps Script from the browser, so the server only hands out pages.
 
-  // trailingSlash is deliberately left off. The export then writes
-  //   out/about.html, out/careers.html, out/careers/<slug>.html
-  // which is exactly the file layout the site has today, so the existing URLs
-  // and the CloudFront rewrite keep working and nothing needs redirecting.
-
-  // next/image's optimiser needs a server, which a static export does not have.
-  images: { unoptimized: true },
+  // The old site's URLs ended in .html (about.html, careers/compliance-agent.html,
+  // privacy-notice.html...). Anything still pointing at them, such as search
+  // results, shared links or emails, is sent to the new address for good.
+  async redirects() {
+    return [
+      { source: "/index.html", destination: "/", permanent: true },
+      { source: "/:path+.html", destination: "/:path+", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
