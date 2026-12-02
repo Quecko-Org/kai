@@ -1,0 +1,62 @@
+/* Waitlist form additions to the handover stylesheet (site.css).
+ *
+ * The handover form is styled by .form / .fld / .check in site.css and needs
+ * nothing new, except for the parts this build adds: the searchable country
+ * picker that stands in for the handover's native <select>, the spam
+ * honeypot, and links inside the small print. Values come from the design
+ * tokens; the closed picker copies `.fld select` property for property,
+ * including the later "form fields: larger text" override, so it is the same
+ * box as the select in the design. */
+
+/* ---- country picker: closed state = the handover's select ---- */
+.kcombo{position:relative}
+.fld .kcombo__btn{
+  -webkit-appearance:none;appearance:none;margin:0;
+  display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*12);
+  font:inherit;font-size:max(16px,var(--t-title));line-height:1.2;text-align:left;
+  width:100%;height:calc(var(--u)*60);min-height:48px;
+  /* Chrome draws a select's text 4px inside its padding and its arrow 4px
+     from the right border, over the padding; measured against the handover */
+  padding:0 4px 0 calc(var(--u)*18 + 4px);
+  border-radius:calc(var(--u)*8);border:1px solid var(--line2);background:#fff;color:var(--ink);
+  cursor:pointer}
+.has-kcur .fld .kcombo__btn{cursor:none}
+.kcombo__val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcombo__caret{flex:none;transition:transform .3s var(--ease)}
+.kcombo.is-open .kcombo__caret{transform:rotate(180deg)}
+/* same focus ring as .fld select:focus */
+.fld .kcombo__btn:focus,.kcombo.is-open .kcombo__btn{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(83,129,136,.18)}
+.fld[aria-invalid="true"] .kcombo__btn{border-color:#a23b2a}
+
+/* ---- open state: search field and list ---- */
+.kcombo__panel{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);
+  background:#fff;border:1px solid var(--line2);border-radius:calc(var(--u)*8);
+  box-shadow:0 18px 44px rgba(4,24,32,.16);overflow:hidden}
+.kcombo__search{display:flex;align-items:center;gap:calc(var(--u)*10);padding:0 calc(var(--u)*18);
+  border-bottom:1px solid var(--line);color:var(--mute)}
+.kcombo__search svg{flex:none}
+/* the search box sits inside .fld, so undo the field styling it inherits */
+.fld .kcombo__search input,.fld .kcombo__search input:focus{
+  flex:1;min-width:0;height:calc(var(--u)*52);min-height:44px;padding:0;
+  border:0;border-radius:0;background:transparent;box-shadow:none;outline:none;color:var(--ink)}
+.kcombo__search input::placeholder{color:var(--mute)}
+.kcombo__list{list-style:none;margin:0;padding:calc(var(--u)*6);max-height:min(300px,42vh);
+  overflow-y:auto;overscroll-behavior:contain}
+.kcombo__opt{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*10);
+  padding:calc(var(--u)*11) calc(var(--u)*12);border-radius:calc(var(--u)*6);
+  font-size:var(--t-body);line-height:1.3;color:var(--ink);cursor:pointer}
+.has-kcur .kcombo__opt{cursor:none}
+.kcombo__opt.is-active{background:var(--glass)}
+.kcombo__opt[aria-selected="true"]{font-weight:500}
+.kcombo__opt mark{background:none;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.kcombo__tick{flex:none;color:var(--pine)}
+.kcombo__empty{padding:calc(var(--u)*14) calc(var(--u)*18);font-size:var(--t-small);color:var(--mute)}
+
+/* ---- the rest of the form ---- */
+/* spam honeypot: off screen, out of the grid, never announced */
+.form__hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.form{position:relative}
+/* the design's small print has no links; these need to read as links */
+.form .check a{text-decoration:underline;text-underline-offset:2px}
+.form__legal strong{font-weight:600;color:var(--ink)}
+.form .btn1:disabled{opacity:.7;pointer-events:none}

@@ -1,0 +1,55 @@
+import type { Metadata, Viewport } from "next";
+import { SHARE_IMAGE } from "@/lib/seo";
+
+// No stylesheet is imported here on purpose. The handover is two designs with
+// two conflicting stylesheets, so each route group loads its own; see the note
+// in src/app/(home)/layout.tsx.
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://www.kai.xyz"),
+  title: { default: "Kai", template: "%s | Kai" },
+  description: "Financial services built for the AI era.",
+  // pages that set their own openGraph rebuild all of it (lib/seo.ts)
+  openGraph: { type: "website", siteName: "Kai", locale: "en_US", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image" },
+  icons: { icon: "/favicon.ico" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#f3f2ef",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    // The handover's scripts add classes to <html> (js, has-kcur,
+    // phero-ready); "js" lands before React hydrates, which is expected.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* The two faces that render above the fold; the rest load from the
+            @font-face rules in each design's stylesheet. */}
+        <link
+          rel="preload"
+          href="/fonts/ClashGrotesk-400.otf"
+          as="font"
+          type="font/otf"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/ClashDisplay-600.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

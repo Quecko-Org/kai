@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+next-env.d.ts
+
+# The Apps Script sources are reference copies of what runs in Google.
+# They hold Drive folder and spreadsheet IDs and must never be published as
+# part of the website, which is what happened with the old deploy.
+# They stay in the repo, but the deploy must exclude this directory.
+# (kept tracked on purpose - see apps-script/README before changing this)
+
+# Environment and local settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# TypeScript
+*.tsbuildinfo

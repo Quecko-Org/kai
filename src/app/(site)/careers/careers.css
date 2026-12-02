@@ -1,0 +1,32 @@
+/* Careers list and job pages: additions to the design system's role list,
+   text page and form (kai.css), in its tokens. */
+
+/* role list: the job title uses the design's role heading (it is an h2 here,
+   as on the live page), and the role's three facts sit in the middle column */
+.role__t{font-family:var(--font);font-size:var(--t-title);font-weight:500;letter-spacing:0;line-height:1.2}
+.role__t a{transition:color .3s ease}
+.role__t a:hover{color:var(--teal)}
+.role__facts{margin:0;display:grid;gap:calc(var(--u)*6);font-size:var(--t-small);line-height:1.4}
+.role__facts div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:calc(var(--u)*12)}
+.role__facts dt{color:var(--mute)}
+.role__facts dd{margin:0;color:var(--ink2)}
+@media (max-width:860px){.role .btn1{justify-self:start}}
+
+/* job page */
+.job__crumb{border-bottom:1px solid currentColor;padding-bottom:2px}
+.job__cta{margin-top:calc(var(--u)*28)}
+
+/* application form: required mark, hints, the phone row (country code picker +
+   number; the picker's list spans the whole row) and the file field */
+.fld .req{margin-left:2px;color:var(--teal)}
+.fld .hint{font-size:var(--t-small);color:var(--mute)}
+.fld[aria-invalid="true"] textarea{border-color:#a23b2a}
+.kphone{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:calc(var(--u)*10)}
+.kphone .kcombo{position:static}
+@media (max-width:520px){.kphone{grid-template-columns:1fr}}
+.fld input[type="file"]{height:auto;min-height:48px;padding:calc(var(--u)*8);font-size:var(--t-body)!important;line-height:1.4;color:var(--ink2);cursor:pointer}
+.fld input[type="file"]::file-selector-button{margin-right:calc(var(--u)*14);padding:calc(var(--u)*10) calc(var(--u)*16);border:0;border-radius:calc(var(--u)*6);background:var(--glass);font:inherit;font-weight:500;color:var(--ink);cursor:pointer;transition:background-color .3s ease}
+.fld input[type="file"]:hover::file-selector-button{background:var(--mist2)}
+.has-kcur .fld input[type="file"],.has-kcur .fld input[type="file"]::file-selector-button{cursor:none}
+.form__captcha{grid-column:1/-1}
+.form__captcha:empty{display:none}

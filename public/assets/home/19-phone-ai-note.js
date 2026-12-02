@@ -1,0 +1,3 @@
+/* phones: the Kai AI note and button sit after the pinned screen (copies; desktop keeps the originals) */
+(function(){var s=document.getElementById("s4"),l=document.getElementById("aiL");if(!s||!l)return;var d=document.createElement("div");d.id="aiAfter";
+[".aidis",".btn1"].forEach(function(q){var e=l.querySelector(q);if(e){var c=e.cloneNode(true);c.removeAttribute("id");d.appendChild(c)}});var st=s.querySelector(".sticky"),w=document.createElement("div");w.id="aiPin";st.before(w);w.appendChild(st);s.appendChild(d)})();/* the pinned screen gets its own block, so the note and button follow it instead of sliding under it */

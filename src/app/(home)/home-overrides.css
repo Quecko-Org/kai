@@ -1,0 +1,23 @@
+/* Rebuild overrides for the homepage. Kept apart from home.css, which is the
+ * client handover's stylesheet, so every deviation from it is in one place.
+ *
+ * The handover builds its "Become the First" calls to action as
+ *   <span class="btn1" data-href="..." role="link" tabindex="0">
+ * Here they are real <a href="/waitlist"> links: crawlable, openable in a new
+ * tab, and working without JavaScript. An anchor differs from a span in two
+ * computed properties, measured against the handover; these rules put both
+ * back. The nav's mobile call to action was already an <a> in the handover,
+ * so it is excluded and keeps the handover's own styling.
+ */
+
+/* 1. Browsers underline links by default; the spans never were. */
+a:is(.btn1, .btn2, .btn3):not(.knav__mcta a) {
+  text-decoration: none;
+}
+
+/* 2. With the custom cursor on, `.has-kcur a { cursor: none }` hides the
+ *    native cursor over every link. It never matched the spans, so they kept
+ *    the pointer from `.btn1, .btn2, .btn3 { cursor: pointer }`. */
+.has-kcur a:is(.btn1, .btn2, .btn3):not(.knav__mcta a) {
+  cursor: pointer;
+}

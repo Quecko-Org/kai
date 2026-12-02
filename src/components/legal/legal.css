@@ -1,0 +1,41 @@
+/* Legal documents in the design system's text page (components/legal/LegalPage).
+   kai.css already styles the live documents' own pieces (.kleg-pre, .kleg h3/h4,
+   .legal-table, .legal-callout, .legal-contact, .legal-end); this file only adds
+   what those documents use and kai.css does not cover, in the same tokens. */
+
+/* contents list: legal headings are long and Terms has 24 of them, so the list
+   is set a step smaller than on short text pages and scrolls on its own when it
+   is taller than the screen */
+.kleg-page .doc__toc{max-height:calc(100vh - var(--hdr) - calc(var(--u)*48));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.kleg-page .doc__toc::-webkit-scrollbar{display:none}
+.kleg-page .doc__toc a{font-size:var(--t-body);line-height:1.3}
+
+/* even rhythm between paragraphs, lists, tables and contact blocks */
+.kleg .doc__sec>*+:is(p,ul,.legal-table-wrap,.legal-contact,.legal-callout){margin-top:calc(var(--u)*16)}
+.kleg .doc__sec>h2+*{margin-top:0}
+.kleg strong{font-weight:600}
+
+/* upper-case disclaimers (Terms of Service) */
+.kleg p.caps{font-weight:500;letter-spacing:.01em;color:var(--ink)}
+
+/* lists inside list rows: a dash, no second set of row lines */
+.kleg ul ul{margin-top:calc(var(--u)*10)}
+.kleg ul ul li{padding:calc(var(--u)*4) 0 calc(var(--u)*4) calc(var(--u)*18)!important;border:0!important}
+.kleg ul ul li::before{content:"–";position:absolute;left:0;color:var(--teal)}
+
+/* tables */
+.kleg .legal-table a{border-bottom:1px solid currentColor}
+.legal-table.is-dense{font-size:var(--t-micro)}
+.legal-table.is-dense th,.legal-table.is-dense td{padding:calc(var(--u)*10) calc(var(--u)*12)}
+.legal-table.is-dense td:first-child{overflow-wrap:anywhere;font-weight:500;color:var(--ink)}
+
+/* phones: data tables become one card per row, each value under its column name */
+@media (max-width:759px){
+  .legal-table.is-stacked thead{display:none}
+  .legal-table.is-stacked,.legal-table.is-stacked tbody,.legal-table.is-stacked tr,.legal-table.is-stacked td{display:block;width:100%}
+  .legal-table.is-stacked tbody tr{padding:calc(var(--u)*12) calc(var(--u)*14);border-bottom:1px solid rgba(4,24,32,.08)}
+  .legal-table.is-stacked tbody tr:last-child{border-bottom:0}
+  .legal-table.is-stacked td{padding:calc(var(--u)*4) 0!important;border:0!important;white-space:normal!important}
+  .legal-table.is-stacked td[data-label]::before{content:attr(data-label);display:block;margin-bottom:2px;font-size:var(--t-micro);font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--teal)}
+  .legal-table.is-stacked td:empty{display:none}
+}

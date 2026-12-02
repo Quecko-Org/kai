@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import { preload } from "react-dom";
+import Agents from "@/components/home/Agents";
+import Business from "@/components/home/Business";
+import Faq from "@/components/home/Faq";
+import Hero from "@/components/home/Hero";
+import Join from "@/components/home/Join";
+import Kailo from "@/components/home/Kailo";
+import PageChrome from "@/components/home/PageChrome";
+import Personal from "@/components/home/Personal";
+import Security from "@/components/home/Security";
+import WebMobile from "@/components/home/WebMobile";
+import PageScripts from "@/components/PageScripts";
+import { LAND_BITS } from "@/components/home/landBits";
+import { HOME_SCRIPTS, IMPORT_MAP } from "@/components/home/scripts";
+import { openGraph } from "@/lib/seo";
+
+const DESCRIPTION = "Financial services built for the AI era. Unified finance. Unlocked limits.";
+
+export const metadata: Metadata = {
+  // the handover title, as is (not run through the "%s | Kai" template)
+  title: { absolute: "Kai" },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: openGraph("Kai", DESCRIPTION, "/"),
+};
+
+export default function HomePage() {
+  // In the handover these scripts were inline, so they cost no requests. As
+  // files they would otherwise download one after another, since PageScripts
+  // only starts each when the last has run. Preloading lets them all download
+  // in parallel at page load; execution order is still PageScripts' job.
+  // Module scripts are left out on purpose: a modulepreload is hoisted into
+  // <head>, ahead of the import map in the body, and a module fetch that starts
+  // before the import map makes the browser discard the map, which would break
+  // every `import "three"`.
+  for (const script of HOME_SCRIPTS) {
+    if (!script.module) preload(script.src, { as: "script" });
+  }
+
+  return (
+    <>
+      <PageChrome />
+      <Hero />
+      <Agents />
+      <Kailo />
+      <Personal />
+      <Business />
+      <Security />
+      <WebMobile />
+      <Faq />
+      <Join />
+
+      {/* Resolves the bare "three" specifier for the module scripts. It has to
+          be in the document before any of them load. */}
+      <script
+        type="importmap"
+        dangerouslySetInnerHTML={{ __html: IMPORT_MAP }}
+      />
+      {/* The particle globe reads this bitmap straight out of the DOM, so it
+          has to be inline rather than fetched. */}
+      <script
+        type="text/plain"
+        id="landBits"
+        dangerouslySetInnerHTML={{ __html: LAND_BITS }}
+      />
+      <PageScripts scripts={HOME_SCRIPTS} />
+    </>
+  );
+}

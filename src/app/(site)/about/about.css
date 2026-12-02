@@ -1,0 +1,6 @@
+/* About: the label above the statement heading, and the wider team grid
+   (four across on desktop under the three leaders; kai.css turns both rows
+   into swipe sliders with dots on phones) */
+.stmt__h .otag{margin-bottom:calc(var(--u)*20)}
+.people--team{margin-top:var(--sp-m)}
+@media (min-width:1101px){.people--team{grid-template-columns:repeat(4,minmax(0,1fr))}}

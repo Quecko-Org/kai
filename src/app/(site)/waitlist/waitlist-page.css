@@ -1,0 +1,14 @@
+/* From the handover's waitlist page (<style id="mob-form-full">): on phones the
+ * form takes the full width.
+ *
+ * One change. The handover widened every input to 100%, checkboxes included,
+ * which pushes each checkbox to the middle of the row and the text next to it
+ * off the right edge of the screen. Checkboxes are left out here. */
+@media (max-width:759px){
+  section.hero .wrap>.hero__vis{grid-column:1/-1!important;width:100%!important}
+  section.hero .hero__vis form,
+  section.hero .hero__vis .fld,
+  section.hero .hero__vis input:not([type="checkbox"]),
+  section.hero .hero__vis select,
+  section.hero .hero__vis button{width:100%!important;max-width:none!important}
+}

@@ -1,0 +1,1 @@
+(function(){var a=document.getElementById("agent");if(!a||!window.ResizeObserver)return;var busy=0;new ResizeObserver(function(){if(busy||innerWidth>=1101)return;busy=1;try{scene1()}catch(e){}busy=0}).observe(a)})();

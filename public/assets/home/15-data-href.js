@@ -1,0 +1,1 @@
+(function(){function go(e){var t=e.target.closest&&e.target.closest("[data-href]");if(!t)return;if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();location.href=t.getAttribute("data-href")}document.addEventListener("click",go);document.addEventListener("keydown",go)})();

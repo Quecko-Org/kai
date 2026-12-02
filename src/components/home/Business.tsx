@@ -1,0 +1,21 @@
+// Kai Business.
+// Markup converted from the client handover; do not reword or restyle it.
+export default function Business() {
+  return (
+    <>
+<div><section className="sec bizsec" id="business" data-name="/ 06 · kai business">
+ <div className="bizframe"><div className="fanbg"></div></div>
+ <div className="tblock" id="bizHead" style={{ maxWidth: "var(--span-text)" }}><div className="h2">One account for business, fiat and crypto.</div><p className="lead">Kai Business brings multi-currency accounts and IBANs, FX and crypto custody into one place, with business verification built in. We are also building payments, team cards, payroll, bill pay and treasury into the same account.</p>
+  <div style={{ display: "flex", gap: "calc(var(--u)*10)", marginTop: "calc(var(--u)*22)", flexWrap: "wrap" }}><a className="btn1" href="/waitlist">Become the First</a></div></div>
+ <div className="bz">
+  <div className="bc">
+   <svg className="p6i" viewBox="1689.91 1633.24 109.69 109.69" fill="none" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1736.11 1714.89H1721.75C1717.42 1714.89 1715.25 1712.73 1715.25 1708.39V1679.14C1715.25 1674.81 1717.42 1672.64 1721.75 1672.64H1767.25C1771.58 1672.64 1773.75 1674.81 1773.75 1679.14V1708.39C1773.75 1712.73 1771.58 1714.89 1767.25 1714.89H1752.61" strokeWidth="4.097" stroke="currentColor" /><path d="M1733.61 1671.27V1667.77C1733.61 1663.44 1735.77 1661.27 1740.11 1661.27H1749.11C1753.44 1661.27 1755.61 1663.44 1755.61 1667.77V1671.27" strokeWidth="4.097" stroke="currentColor" /><path d="M1715.25 1692.14H1737.75M1750.75 1692.14H1773.75" strokeWidth="4.097" stroke="currentColor" /><path d="M1742.25 1697.27H1746.25C1747.91 1697.27 1749.25 1695.93 1749.25 1694.27V1690.27C1749.25 1688.61 1747.91 1687.27 1746.25 1687.27H1742.25C1740.59 1687.27 1739.25 1688.61 1739.25 1690.27V1694.27C1739.25 1695.93 1740.59 1697.27 1742.25 1697.27Z" strokeWidth="4.097" stroke="currentColor" /></svg><div className="bt"><b>Business accounts</b></div><p>Multi-currency business accounts and IBANs.</p></div>
+  <div className="bc">
+   <svg className="p6i" viewBox="1191.41 1162.23 109.69 109.69" fill="none" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1265.8 1212.21C1267.73 1217.52 1267.79 1223.33 1265.98 1228.68C1264.16 1234.04 1260.57 1238.61 1255.8 1241.65C1251.04 1244.68 1245.37 1246 1239.76 1245.39C1234.14 1244.77 1228.89 1242.26 1224.9 1238.26C1220.9 1234.26 1218.39 1229.02 1217.77 1223.4C1217.16 1217.78 1218.48 1212.12 1221.51 1207.36C1224.55 1202.59 1229.12 1199 1234.48 1197.18C1239.83 1195.37 1245.64 1195.43 1250.95 1197.36" strokeWidth="4.1" stroke="currentColor" /><path d="M1244.17 1218.44L1272.16 1190.45" strokeWidth="4.1" stroke="currentColor" /><path d="M1255.08 1188.61H1266.64C1270.71 1188.61 1274 1191.91 1274 1195.97V1207.53" strokeWidth="4.1" stroke="currentColor" /></svg><div className="bt"><b>Payments</b></div><p>Payments, payroll and bill pay.</p></div>
+  <div className="bc">
+   <svg className="p6i" viewBox="1689.91 2104.16 109.69 109.69" fill="none" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1764 2162C1764 2165.87 1755.27 2169 1744.5 2169C1733.73 2169 1725 2165.87 1725 2162C1725 2158.13 1733.73 2155 1744.5 2155C1755.27 2155 1764 2158.13 1764 2162Z" strokeWidth="4.097" stroke="currentColor" /><path d="M1725 2162V2173.65C1725 2177.71 1733.73 2181 1744.5 2181C1755.27 2181 1764 2177.71 1764 2173.65V2162" strokeWidth="4.097" stroke="currentColor" /><path d="M1725 2173V2184.03C1725 2187.88 1733.73 2191 1744.5 2191C1755.27 2191 1764 2187.88 1764 2184.03V2173" strokeWidth="4.097" stroke="currentColor" /><path d="M1722 2147L1733.96 2138.4C1735.08 2137.59 1736.6 2137.65 1737.65 2138.54L1744.21 2144.09C1745.38 2145.08 1747.1 2145.03 1748.21 2143.97L1765 2128" strokeWidth="4.097" stroke="currentColor" /><path d="M1753 2127H1763C1764.66 2127 1766 2128.34 1766 2130V2140" strokeWidth="4.097" stroke="currentColor" /></svg><div className="bt"><b>Treasury</b></div><p>Treasury and liquidity for businesses.</p></div>
+ </div>
+</section></div>
+    </>
+  );
+}
