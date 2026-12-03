@@ -12,7 +12,15 @@ export const metadata: Metadata = {
   // pages that set their own openGraph rebuild all of it (lib/seo.ts)
   openGraph: { type: "website", siteName: "Kai", locale: "en_US", images: [SHARE_IMAGE] },
   twitter: { card: "summary_large_image" },
-  icons: { icon: "/favicon.ico" },
+  // the client's favicon set (public/): .ico for older browsers and as the
+  // fallback, the SVG for current ones, and the 180px PNG for iPhone home screens
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
