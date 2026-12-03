@@ -18,12 +18,14 @@ const SHARE_BASE = shareBase();
 
 /** The share image (1200x630) from the client, 3 Dec 2026. A new file name
  *  rather than the old og-ai-era.png, so sites that cached the old preview
- *  by its URL pick up the new one. */
+ *  by its URL pick up the new one. Saved as a JPEG (23 KB, quality 90; the
+ *  client's PNG was 374 KB and fully opaque): WhatsApp leaves out preview
+ *  images over roughly 300 KB. */
 export const SHARE_IMAGE = {
-  url: SHARE_BASE + "/assets/kai-preview.png",
+  url: SHARE_BASE + "/assets/kai-preview.jpg",
   width: 1200,
   height: 630,
-  type: "image/png",
+  type: "image/jpeg",
 };
 
 /** The Open Graph tags for one page (path: "/about"). Next.js does not merge a
