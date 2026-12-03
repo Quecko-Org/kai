@@ -40,17 +40,25 @@ html body .btn1:hover .bi {
   transform: none;
 }
 
-/* 4. The Kailo icon in the product purple (V1 fixes doc, N4), wherever Kailo
+/* 4. The Kailo icon in the light purple of the Kai agent icon in the product
+ *    (V1 fixes doc, N4; colours from the client, 3 Dec 2026): a radial
+ *    gradient, #8473F6 at the centre to #D4DBEC at the edge. Wherever Kailo
  *    appears: the hero card, the phone chat and the agent access card. One
  *    place to change it; the mark stays white. */
 :root {
-  --kailo: #534ab7;
-  --kailo-end: #3f3894;
+  --kailo: #8473f6;
+  --kailo-edge: #d4dbec;
 }
 html:root body .aiav,
 html:root body :is(#agent, #aiWin, #card, #aiFeed) .aiav {
-  background: linear-gradient(135deg, var(--kailo), var(--kailo-end)) !important;
+  background: radial-gradient(circle closest-side, var(--kailo), var(--kailo-edge)) !important;
   color: #fff !important;
+}
+/* Kailo's replies in the hero card carry the same icon, drawn by the reply
+ * bubble itself (the handover's mark on its teal circle): same purple under it */
+html:root body #agent .km::before {
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjguMyA4LjMgMjQuMiAyNC4yIiBmaWxsPSIjZjRmMmYwIiBhcmlhLWhpZGRlbj0idHJ1ZSI+PHBhdGggZD0iTTE4LjQ2MzcgMjMuODM5NUMxOS44MDUgMjMuNjYxOCAyMS4xMjQ5IDIzLjYzMzUgMjIuNDIzNyAyMy43NTQ2VjIzLjc1MDRMMjIuNTY3OSAyMy43Njg1QzI1LjA1MSAyNC4wMjE0IDI3LjE4NyAyNC44MjE0IDI4Ljk3NiAyNi4xNjg2TDI1LjYyOCAyOS40MDg3TDIyLjU2NzkgMjYuNDU2NVYzMS43ODQ5QzIyLjU2NzggMzEuOTI4OCAyMi40OTU5IDMyLjAwMDYgMjIuMzUyIDMyLjAwMDdIMTguNDYzN0MxOC4zMTk3IDMyLjAwMDcgMTguMjQ3NiAzMS45Mjg5IDE4LjI0NzYgMzEuNzg0OVYyNC4wNDQ1QzE4LjI0NzYgMjMuOTAwNSAxOC4zMTk4IDIzLjgzMjMgMTguNDYzNyAyMy44Mzk1WiIvPjxwYXRoIGQ9Ik0xNi43NzE2IDE4LjI0ODNDMTYuOTE1NiAxOC4yNDgzIDE2Ljk4NDEgMTguMzIwNCAxNi45NzY5IDE4LjQ2NDRDMTcuMTU0NyAxOS44MDU2IDE3LjE4MjYgMjEuMTI1NiAxNy4wNjE1IDIyLjQyNDRIMTcuMDY1NEwxNy4wNDc3IDIyLjU2ODVDMTYuNzk0NyAyNS4wNTE2IDE1Ljk5NDMgMjcuMTg3NyAxNC42NDcyIDI4Ljk3NjdMMTEuNDA3MSAyNS42Mjg0TDE0LjM1OTMgMjIuNTY4NUg5LjAzMTI2QzguODg3MzIgMjIuNTY4NSA4LjgxNTQzIDIyLjQ5NjQgOC44MTU0MyAyMi4zNTI0VjE4LjQ2NDRDOC44MTU0MyAxOC4zMjA1IDguODg3MzIgMTguMjQ4MyA5LjAzMTI2IDE4LjI0ODNIMTYuNzcxNloiLz48cGF0aCBkPSJNMjkuNDA3NyAxNS4xODgxTDI2LjQ1NTggMTguMjQ4M0gzMS43ODM4QzMxLjkyNzggMTguMjQ4MyAzMiAxOC4zMjA0IDMyIDE4LjQ2NDRWMjIuMzUyNEMzMiAyMi40OTY0IDMxLjkyNzggMjIuNTY4NSAzMS43ODM4IDIyLjU2ODVIMjQuMDQzOEMyMy44OTk4IDIyLjU2ODUgMjMuODMxMyAyMi40OTY0IDIzLjgzODUgMjIuMzUyNEMyMy42NjA4IDIxLjAxMTIgMjMuNjMyOCAxOS42OTEyIDIzLjc1MzkgMTguMzkyNEgyMy43NDkzTDIzLjc2NzggMTguMjQ4M0MyNC4wMjA3IDE1Ljc2NTIgMjQuODIwNCAxMy42MjkxIDI2LjE2NzYgMTEuODQwMUwyOS40MDc3IDE1LjE4ODFaIi8+PHBhdGggZD0iTTIyLjM1MiA4LjgxNThDMjIuNDk2IDguODE1OCAyMi41NjgyIDguODg3OTYgMjIuNTY4MiA5LjAzMTk2VjE2Ljc3MjNDMjIuNTY4MiAxNi45MTYzIDIyLjQ5NiAxNi45ODQ1IDIyLjM1MiAxNi45NzczQzIxLjAxMDggMTcuMTU1IDE5LjY5MDggMTcuMTgyOSAxOC4zOTIgMTcuMDYxOVYxNy4wNjY1TDE4LjI0NzkgMTcuMDQ4NEMxNS43NjQ4IDE2Ljc5NTQgMTMuNjI4NyAxNS45OTUzIDExLjgzOTcgMTQuNjQ4MkwxNS4xODc4IDExLjQwODFMMTguMjQ3OSAxNC4zNlY5LjAzMTk2QzE4LjI0NzkgOC44ODggMTguMzE5OCA4LjgxNTg0IDE4LjQ2MzcgOC44MTU4SDIyLjM1MloiLz48L3N2Zz4=") center / 56% no-repeat,
+    radial-gradient(circle closest-side, var(--kailo), var(--kailo-edge)) !important;
 }
 
 /* 5. Nothing may sit on top of the hero's "Become the First" and take its
@@ -70,3 +78,10 @@ html.phero-ready #ploader {
    this section, so a longer one would shift the background of everything after it. */
 html body #aiL #ai4{border-bottom:0}
 html body #aiL #ai5{border-bottom:1px solid rgba(4,24,32,.2)}
+
+/* 7. The hero's purple pill opens once and then keeps its size and shape (client, 3 Dec 2026). Between two prompts,
+   when it holds no text, it stays the open speech bubble rather than turning back into a circle; phero.js sets
+   .pfix as it opens, and the corners are the bubble's own. */
+html body #bub.pfix:has(#bt:empty) {
+  border-radius: calc(var(--u) * 18) calc(var(--u) * 18) calc(var(--u) * 4) calc(var(--u) * 18) !important;
+}

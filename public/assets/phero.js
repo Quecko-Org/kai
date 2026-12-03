@@ -544,11 +544,12 @@ const promptAt = ms => { if (RM) return { s: PROMPTS[0], caret: false }; let t =
   if (t < x.ty + x.hold) return { s: x.p, caret: true };
   if (t < x.ty + x.hold + x.del) return { s: x.p.slice(0, x.p.length - Math.floor((t - x.ty - x.hold) / 20) - 1), caret: true };
   return { s: '', caret: true }; };
-let promptT0 = 0, promptTxt = null, lightIn = false;
-// the pill keeps one height (its tallest prompt at this width and in this state) so nothing jumps
-const fixPillH = state => { const key = state + innerWidth; if (bub.dataset.fk !== key) { bub.style.minHeight = ''; const keep = bt.textContent; let mh = 0; PROMPTS.forEach(p => { bt.textContent = p; mh = Math.max(mh, bub.offsetHeight); }); bt.textContent = keep; bub.dataset.fullH = mh; bub.dataset.fk = key; } bub.style.minHeight = bub.dataset.fullH + 'px'; };
-// shows the prompt for this moment of the loop; the loop's clock starts the first time the pill shows and then
-// keeps running on its own, whatever the scroll does (V1 fixes doc, N2)
+let promptT0 = 0, openT0 = 0, promptTxt = null, lightIn = false;
+const OPEN_MS = 650;   // how long the pill takes to open, once, from the small circle to its full width
+// the pill's full size: as wide as its widest prompt and as tall as its tallest, at this width (measured once per width)
+const pillSize = () => { const key = innerWidth + '|' + bub.style.maxWidth; if (bub.dataset.fk !== key) { const keepT = bt.textContent, keepW = bub.dataset.mw; bub.style.minHeight = ''; bub.style.removeProperty('min-width'); let mw = 0, mh = 0; PROMPTS.forEach(p => { bt.textContent = p; mw = Math.max(mw, bub.offsetWidth); mh = Math.max(mh, bub.offsetHeight); }); bt.textContent = keepT; if (keepW) bub.style.setProperty('min-width', keepW, 'important'); bub.dataset.pw = mw; bub.dataset.ph = mh; bub.dataset.fk = key; } return { w: +bub.dataset.pw, h: +bub.dataset.ph }; };
+// shows the prompt for this moment of the loop; the loop's clock starts once the pill has opened and then keeps
+// running on its own, whatever the scroll does (V1 fixes doc, N2)
 const typePrompt = () => { const st = RM ? promptAt(0) : promptAt(performance.now() - promptT0);
   if (st.s !== promptTxt) { promptTxt = st.s; bt.textContent = st.s; if (typeof window.scene1 === 'function') try { window.scene1(); } catch (e) {} }   // keep the pill centred as it grows
   if (car) car.style.display = st.caret ? '' : 'none'; };
@@ -579,20 +580,27 @@ window.__preHook = () => {
   if (pre < 1 && Pn <= 0) {
     // the violet orb becomes the bubble: a glowing violet circle at the bubble's spot stretches open into the pill
     const show = ss(.6, .63, pre) * (U.uBub.value > .97 ? 1 : 0);
-    bub.style.opacity = show.toFixed(3); bub.style.clipPath = ''; bub.style.minWidth = '';
-    // fixed height (the tallest prompt at this width) so nothing jumps; the width follows the text
-    fixPillH('d'); lightIn = false;
-    // while the pill is hidden the loop waits at its start (the handover's rule), so the orb pours into an empty
-    // pill, a small circle, that stretches open as prompt 1 types in; once shown, the loop runs on its own clock
-    if (show > 0 && !promptT0) promptT0 = performance.now(); if (show === 0) promptT0 = 0;
-    if (promptT0) typePrompt(); else if (promptTxt !== '') { promptTxt = ''; bt.textContent = ''; if (car) car.style.display = 'none'; }
-  } else {
-    // the light hero: the pill is set up once on the way in (the page moves and fades it from then on), and the
-    // prompts go on typing and erasing in it, as one motion with the dark part (V1 fixes doc, N2)
-    if (!lightIn) { lightIn = true; bub.style.opacity = 1; bub.style.clipPath = ''; bub.style.minWidth = ''; }
-    fixPillH('l');
-    if (!promptT0) promptT0 = performance.now();
-    typePrompt(); tallAgent(Pn);   // a new letter redraws the hero (scene1), which resets the panel: without this it jumps
+    bub.style.opacity = show.toFixed(3); bub.style.clipPath = '';
+    lightIn = false;
+    // The orb pours into a small circle, which opens once to the pill's full size and then keeps it: only the
+    // text types and erases inside (client, 3 Dec 2026). The pill closes again only when it hides (scrolled back up
+    // to the orb); back from the light hero it is still open and the loop starts again from prompt 1.
+    const now = performance.now(), size = pillSize();
+    if (show === 0) { openT0 = 0; promptT0 = 0; } else if (!openT0) openT0 = now;
+    if (openT0 && !promptT0) promptT0 = Math.max(now, openT0 + (RM ? 0 : OPEN_MS));
+    const k = openT0 ? (RM ? 1 : ss(0, 1, (now - openT0) / OPEN_MS)) : 0;
+    const minW = (size.h + (size.w - size.h) * k).toFixed(1) + 'px';
+    bub.style.minHeight = size.h + 'px'; bub.classList.toggle('pfix', k > 0);   // pfix: keeps the open pill's shape between two prompts (CSS)
+    // set as important: the page's CSS gives the pill a min-width with !important
+    if (bub.dataset.mw !== minW) { bub.dataset.mw = minW; bub.style.setProperty('min-width', minW, 'important'); if (typeof window.scene1 === 'function') try { window.scene1(); } catch (e) {} }   // keep it centred while it opens
+    if (promptT0 && now >= promptT0) typePrompt(); else if (promptTxt !== '') { promptTxt = ''; bt.textContent = ''; if (car) car.style.display = 'none'; }
+  } else if (!lightIn) {
+    // the light hero (the Kailo card): the pill becomes the question the card answers, the whole sentence, fixed
+    // (the handover's rule, kept by the client on 3 Dec 2026); the page moves it into the card with the scroll
+    lightIn = true; promptT0 = 0; promptTxt = null; bt.textContent = BUB_TEXT; if (car) car.style.display = 'none';
+    bub.style.opacity = 1; bub.style.clipPath = ''; bub.style.removeProperty('min-width'); bub.dataset.mw = ''; bub.style.minHeight = ''; bub.classList.remove('pfix');
+    if (typeof window.scene1 === 'function') try { window.scene1(); } catch (e) {}
+    tallAgent(Pn);   // scene1 resets the Kailo panel's edges: set its extra height again
   }
 };
 function frame() {
