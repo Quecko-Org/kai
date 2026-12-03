@@ -8,6 +8,8 @@ import WaitlistDialog from "@/components/waitlist/WaitlistDialog";
 // stylesheet. This one covers the waitlist, About, Careers and the legal pages.
 import "./site.css";
 import "@/components/waitlist/waitlist.css";
+// The homepage footer's styling; it has to come after site.css.
+import "./footer.css";
 
 // The handover's first script on every inner page. kai.css keys its
 // "reveal on scroll" starting states on html.js, so the class has to be on

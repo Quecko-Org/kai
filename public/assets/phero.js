@@ -24,8 +24,9 @@ scene.add(world);
    A winding river valley runs through the middle (the viewer stands on its floor). Mountain ranges with
    branching ridges rise on both sides. Then thousands of simulated rain droplets erode the slopes, cutting
    gullies, sharpening ridgelines and laying sediment on the valley floors, which is what makes it read as real land. */
+// terrain:build-start (scripts/terrain.mjs runs exactly this code to write the baked files; rerun it after any change here)
 const T_SIZE = 560, T_N = 512;
-const heights = (() => {
+const buildHeights = () => {
   // small, fast gradient noise
   const perm = new Uint8Array(512); { const p = [...Array(256).keys()]; let sd = 7;
     for (let i = 255; i > 0; i--) { sd = (sd * 16807) % 2147483647; const j = sd % (i + 1); [p[i], p[j]] = [p[j], p[i]]; }
@@ -95,6 +96,18 @@ const heights = (() => {
       H[k] = C[k] * .4 + (C[k - 1] + C[k + 1] + C[k - N] + C[k + N]) * .12 + (C[k - N - 1] + C[k - N + 1] + C[k + N - 1] + C[k + N + 1]) * .03; }
   }
   return H;
+};
+// terrain:build-end
+/* The model takes over a second to compute (several on a phone), all of it before the hero can show. So the
+   same numbers are baked into two files by scripts/terrain.mjs from the code above and fetched instead (V1 fixes
+   doc, N1); the page starts downloading the right one as it loads. Under 760 px the model uses fewer droplets,
+   hence a file for phones. If the file cannot be had, the land is computed here, as before. */
+const heights = await (async () => {
+  try {
+    const r = await fetch(innerWidth < 760 ? '/assets/home/terrain-m.bin' : '/assets/home/terrain-d.bin');
+    if (r.ok) { const b = await r.arrayBuffer(); if (b.byteLength === T_N * T_N * 4) return new Float32Array(b); }
+  } catch (e) {}
+  return buildHeights();
 })();
 const EYE = heights[(T_N >> 1) * T_N + (T_N >> 1)] + 15;
 const hTex = new THREE.DataTexture(heights, T_N, T_N, THREE.RedFormat, THREE.FloatType);
@@ -531,13 +544,19 @@ const promptAt = ms => { if (RM) return { s: PROMPTS[0], caret: false }; let t =
   if (t < x.ty + x.hold) return { s: x.p, caret: true };
   if (t < x.ty + x.hold + x.del) return { s: x.p.slice(0, x.p.length - Math.floor((t - x.ty - x.hold) / 20) - 1), caret: true };
   return { s: '', caret: true }; };
-let promptT0 = 0, promptTxt = null;
+let promptT0 = 0, promptTxt = null, lightIn = false;
+// the pill keeps one height (its tallest prompt at this width and in this state) so nothing jumps
+const fixPillH = state => { const key = state + innerWidth; if (bub.dataset.fk !== key) { bub.style.minHeight = ''; const keep = bt.textContent; let mh = 0; PROMPTS.forEach(p => { bt.textContent = p; mh = Math.max(mh, bub.offsetHeight); }); bt.textContent = keep; bub.dataset.fullH = mh; bub.dataset.fk = key; } bub.style.minHeight = bub.dataset.fullH + 'px'; };
+// shows the prompt for this moment of the loop; the loop's clock starts the first time the pill shows and then
+// keeps running on its own, whatever the scroll does (V1 fixes doc, N2)
+const typePrompt = () => { const st = RM ? promptAt(0) : promptAt(performance.now() - promptT0);
+  if (st.s !== promptTxt) { promptTxt = st.s; bt.textContent = st.s; if (typeof window.scene1 === 'function') try { window.scene1(); } catch (e) {} }   // keep the pill centred as it grows
+  if (car) car.style.display = st.caret ? '' : 'none'; };
 const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const glow = document.createElement('div'); glow.className = 'pvglow'; host.appendChild(glow);
 const hiBg = document.createElement('div'); hiBg.className = 'phibg'; host.insertBefore(hiBg, cvs);
 const orbC = new THREE.Vector3(), tmp = new THREE.Vector3();
 const atDepth = (sx, sy, D, out) => { tmp.set(sx * 2 - 1, -sy * 2 + 1, .5).unproject(camera).sub(camera.position).normalize(); return out.copy(camera.position).addScaledVector(tmp, D); };
-let typedN = -1;
 // runs right after the page's own header frame each tick (so it has the last word on #bub and the headline)
 const stepsFrame = Pn => {
   // the Terminal dashboard's four steps: each slides in, the swap fills and counts up, then all tick off once approved
@@ -546,13 +565,15 @@ const stepsFrame = Pn => {
   [[56, 59], [60, 63], [64, 67]].forEach(([a, b], i) => { if (!rows[i]) return; const v = Math.min(1, Math.max(0, (Pn - a) / (b - a))); rows[i].style.opacity = v; rows[i].style.transform = `translateY(${((1 - v) * 8).toFixed(1)}px)`; });
   rows.forEach(r => { r.classList.toggle('done', Pn >= 97); r.classList.remove('busy'); });
 };
+// the page's scene1() sets the panel's edges again each time it runs, so this follows every call to it
+const tallAgent = Pn => { const ag = $('agent'); if (ag && Pn > 0 && innerWidth >= 1101) { if (ag.dataset.pb !== ag.style.bottom) { const du = typeof DU === 'function' ? DU() : 1, b0 = parseFloat(ag.style.bottom) || 0; ag.style.bottom = (b0 - 110 * du) + 'px'; ag.dataset.pb = ag.style.bottom; } } };
 window.__preHook = () => {
-  const pre = window.__PRE || 0, Pn = typeof P !== 'undefined' ? P : 0, Pa = window.__PA ?? Pn;
+  const pre = window.__PRE || 0, Pn = typeof P !== 'undefined' && P === P ? P : 0, Pa = window.__PA ?? Pn;   // a P that is not a number yet (the page still setting up) counts as the top of the page
   { const ts = window.__txtShow ?? 0; ['h1', 'h2'].forEach((id, j) => { const el = $(id); if (!el) return; const e = Math.max(0, Math.min(1, ts * 1.15 - j * .15));
       el.style.opacity = e < 1 ? e.toFixed(3) : ''; el.style.filter = e < 1 ? `blur(${((1 - e) * 8).toFixed(2)}px)` : ''; el.style.translate = e < 1 ? `0 ${((1 - e) * 14).toFixed(1)}px` : ''; }); }
   stepsFrame(Pa);
   // the Kailo panel is taller here so the whole Terminal conversation fits (the centring keeps it in the middle of the frame)
-  { const ag = $('agent'); if (ag && Pn > 0 && innerWidth >= 1101) { if (ag.dataset.pb !== ag.style.bottom) { const du = typeof DU === 'function' ? DU() : 1, b0 = parseFloat(ag.style.bottom) || 0; ag.style.bottom = (b0 - 110 * du) + 'px'; ag.dataset.pb = ag.style.bottom; } } }
+  tallAgent(Pn);
   const cue = $('pcue'); if (cue) cue.style.opacity = (1 - ss(0, 4, Pn)).toFixed(3);   // scroll indicator stays through the whole particle chapter; fades as the page turns light
   if (!bub || !bt) return;
   if (pre < 1 && Pn <= 0) {
@@ -560,14 +581,19 @@ window.__preHook = () => {
     const show = ss(.6, .63, pre) * (U.uBub.value > .97 ? 1 : 0);
     bub.style.opacity = show.toFixed(3); bub.style.clipPath = ''; bub.style.minWidth = '';
     // fixed height (the tallest prompt at this width) so nothing jumps; the width follows the text
-    if (!bub.dataset.fullH || bub.dataset.fw !== String(innerWidth)) { bub.style.minHeight = ''; const keep = bt.textContent; let mh = 0; PROMPTS.forEach(p => { bt.textContent = p; mh = Math.max(mh, bub.offsetHeight); }); bt.textContent = keep; bub.dataset.fullH = mh; bub.dataset.fw = String(innerWidth); }
-    bub.style.minHeight = bub.dataset.fullH + 'px';
+    fixPillH('d'); lightIn = false;
+    // while the pill is hidden the loop waits at its start (the handover's rule), so the orb pours into an empty
+    // pill, a small circle, that stretches open as prompt 1 types in; once shown, the loop runs on its own clock
     if (show > 0 && !promptT0) promptT0 = performance.now(); if (show === 0) promptT0 = 0;
-    const st = promptT0 ? promptAt(performance.now() - promptT0) : { s: '', caret: false };
-    typedN = -1;
-    if (st.s !== promptTxt) { promptTxt = st.s; bt.textContent = st.s; if (typeof window.scene1 === 'function') try { window.scene1(); } catch (e) {} }   // keep the pill centred as it grows
-    if (car) car.style.display = st.caret ? '' : 'none';
-  } else if (typedN !== BUB_TEXT.length) { typedN = BUB_TEXT.length; promptT0 = 0; promptTxt = null; bt.textContent = BUB_TEXT; if (car) car.style.display = 'none'; bub.style.opacity = 1; bub.style.clipPath = ''; bub.style.minWidth = ''; bub.style.minHeight = ''; if (typeof window.scene1 === 'function') try { window.scene1(); } catch (e) {} }
+    if (promptT0) typePrompt(); else if (promptTxt !== '') { promptTxt = ''; bt.textContent = ''; if (car) car.style.display = 'none'; }
+  } else {
+    // the light hero: the pill is set up once on the way in (the page moves and fades it from then on), and the
+    // prompts go on typing and erasing in it, as one motion with the dark part (V1 fixes doc, N2)
+    if (!lightIn) { lightIn = true; bub.style.opacity = 1; bub.style.clipPath = ''; bub.style.minWidth = ''; }
+    fixPillH('l');
+    if (!promptT0) promptT0 = performance.now();
+    typePrompt(); tallAgent(Pn);   // a new letter redraws the hero (scene1), which resets the panel: without this it jumps
+  }
 };
 function frame() {
   const dt = Math.min(clock.getDelta(), .05);

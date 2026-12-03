@@ -5,6 +5,18 @@
    file, so this just hands back its path: same clip, but the browser can
    cache it, range-request it, and start playing before it has all of it.
    The function keeps its old name and signature, so callers are unchanged. */
+/* Runs fn once the hero is on screen (phero.js puts phero-ready on <html> with its first frame). The page's
+   video clips wait for this, so they do not compete with the hero for the network while it loads (V1 fixes doc,
+   N1). If the hero never gets there (no WebGL, say), they start after 8 s all the same. */
+window.__afterHero = function (fn) {
+  var de = document.documentElement, done = false, mo = null, t = 0;
+  var run = function () { if (done) return; done = true; if (mo) mo.disconnect(); clearTimeout(t); fn(); };
+  if (de.classList.contains("phero-ready")) { run(); return; }
+  mo = new MutationObserver(function () { if (de.classList.contains("phero-ready")) run(); });
+  mo.observe(de, { attributes: true, attributeFilter: ["class"] });
+  t = setTimeout(run, 8000);
+};
+
 window.__vidURL = function (id) {
   var FILES = { vidTurn: "/assets/home/turn.mp4" };
   return FILES[id] || null;

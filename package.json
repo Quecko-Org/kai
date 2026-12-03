@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "vendor": "node scripts/vendor.mjs"
+    "vendor": "node scripts/vendor.mjs",
+    "terrain": "node scripts/terrain.mjs"
   },
   "dependencies": {
     "next": "^16.5.0",

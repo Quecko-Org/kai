@@ -46,19 +46,24 @@ export const HOME_SCRIPTS: PageScript[] = [
   { src: "/assets/home/28-bubble.js" },
   { src: "/assets/home/29-bubble-font.js" },
   { src: "/assets/home/30-agent-prime.js" },
-  // Module scripts, after every classic one, in document order. phero.js
-  // adds html.phero-ready, which is what dismisses the loading screen.
+  // Module scripts, after every classic one. phero.js comes first (V1 fixes
+  // doc, N1): it draws the hero and adds html.phero-ready, which is what lifts
+  // the loading screen. The other two draw scenes further down the page; none
+  // of the three uses anything from another.
+  { src: "/assets/phero.js", module: true },
   { src: "/assets/home/08-card-scenes.js", module: true },
   { src: "/assets/home/10-globe.js", module: true },
-  { src: "/assets/phero.js", module: true },
 ];
+
+/** three.js itself, which the hero imports as "three". */
+export const THREE_SRC = "/assets/vendor/three-0.170.0/three.module.js";
 
 // Resolves the bare "three" imports in the module scripts. The handover pointed
 // these at cdn.jsdelivr.net; the files here are byte-identical copies of the
 // same version, served by the site (see scripts/vendor.mjs).
 export const IMPORT_MAP = JSON.stringify({
   imports: {
-    three: "/assets/vendor/three-0.170.0/three.module.js",
+    three: THREE_SRC,
     "three/addons/": "/assets/vendor/three-0.170.0/addons/",
   },
 });

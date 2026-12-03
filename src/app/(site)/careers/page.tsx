@@ -51,7 +51,7 @@ export default function CareersPage() {
                     <dd>{job.reportsTo}</dd>
                   </div>
                 </dl>
-                <a className="btn1" href={`/careers/${job.slug}#apply`} aria-label={`Apply: ${job.title}`}>
+                <a className="btn1" href={`/careers/${job.slug}`} aria-label={`Apply: ${job.title}`}>
                   <span className="bl">Apply</span>
                   <span className="bi" aria-hidden="true">
                     <Arrow />

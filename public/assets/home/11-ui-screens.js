@@ -20,4 +20,4 @@ const set=(el,x,y)=>{el._cx=x;el._cy=y;el.style.translate=`${x.toFixed(1)}px ${(
   if(bub){const P0=typeof P!=="undefined"?P:0,mv=Math.min(1,Math.max(0,(P0-22)/18));set(bub,dx*mv,dy*mv)}}}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
-["#panel","#devPanel"].forEach(q=>{const host=document.querySelector(q);if(!host)return;const v0=host.querySelector("video.cubev");if(!v0)return;const v=document.createElement("video");v.className="cubeo";v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.src="/assets/kai-cubes-h264.mp4";v0.after(v);v.play().catch(()=>{})})})();
+/* after the hero is on screen (V1 fixes doc, N1) */window.__afterHero(()=>["#panel","#devPanel"].forEach(q=>{const host=document.querySelector(q);if(!host)return;const v0=host.querySelector("video.cubev");if(!v0)return;const v=document.createElement("video");v.className="cubeo";v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.src="/assets/kai-cubes-h264.mp4";v0.after(v);v.play().catch(()=>{})}))})();

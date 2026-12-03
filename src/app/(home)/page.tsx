@@ -12,7 +12,7 @@ import Security from "@/components/home/Security";
 import WebMobile from "@/components/home/WebMobile";
 import PageScripts from "@/components/PageScripts";
 import { LAND_BITS } from "@/components/home/landBits";
-import { HOME_SCRIPTS, IMPORT_MAP } from "@/components/home/scripts";
+import { HOME_SCRIPTS, IMPORT_MAP, THREE_SRC } from "@/components/home/scripts";
 import { openGraph } from "@/lib/seo";
 
 const DESCRIPTION = "Financial services built for the AI era. Unified finance. Unlocked limits.";
@@ -37,6 +37,12 @@ export default function HomePage() {
   for (const script of HOME_SCRIPTS) {
     if (!script.module) preload(script.src, { as: "script" });
   }
+  // The hero and three.js do start downloading with the page (V1 fixes doc,
+  // N1), through a plain preload with crossorigin rather than a modulepreload:
+  // it fetches only the file and resolves no imports, so it cannot get ahead
+  // of the import map, and the module script then takes the file from it.
+  preload("/assets/phero.js", { as: "script", crossOrigin: "anonymous" });
+  preload(THREE_SRC, { as: "script", crossOrigin: "anonymous" });
 
   return (
     <>
@@ -63,6 +69,22 @@ export default function HomePage() {
         type="text/plain"
         id="landBits"
         dangerouslySetInnerHTML={{ __html: LAND_BITS }}
+      />
+      {/* The hero's terrain, baked (see public/assets/phero.js): the file for
+          this screen width starts downloading with the page. */}
+      <link
+        rel="preload"
+        href="/assets/home/terrain-d.bin"
+        as="fetch"
+        crossOrigin="anonymous"
+        media="(min-width: 760px)"
+      />
+      <link
+        rel="preload"
+        href="/assets/home/terrain-m.bin"
+        as="fetch"
+        crossOrigin="anonymous"
+        media="(max-width: 759px)"
       />
       <PageScripts scripts={HOME_SCRIPTS} />
     </>

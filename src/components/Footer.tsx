@@ -1,4 +1,4 @@
-import FooterCta from "@/components/FooterCta";
+import ArrowUpRight from "@/components/icons/ArrowUpRight";
 import FooterMark from "@/components/icons/FooterMark";
 import IconLinkedIn from "@/components/icons/IconLinkedIn";
 import IconX from "@/components/icons/IconX";
@@ -31,13 +31,21 @@ export default function Footer({ variant = "site" }: Props) {
       <div className="of-inner">
         <div className="of-top">
           <p className="of-tag">Unified finance. Unlocked limits.</p>
-          {variant === "home" ? (
-            <a className="btn3 of-cta" href="/waitlist">
-              Become the First
-            </a>
-          ) : (
-            <FooterCta />
-          )}
+          {/* /waitlist on every page, the waitlist page too (V1 fixes doc, N5).
+              On the homepage 06-main.js wraps every button's label and adds
+              the arrow itself; elsewhere the markup carries them, as in Nav. */}
+          <a className="btn3 of-cta" href="/waitlist">
+            {variant === "home" ? (
+              "Become the First"
+            ) : (
+              <>
+                <span className="bl">Become the First</span>
+                <span className="bi" aria-hidden="true">
+                  <ArrowUpRight />
+                </span>
+              </>
+            )}
+          </a>
         </div>
 
         <div className="of-cols of-cols--x">

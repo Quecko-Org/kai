@@ -21,3 +21,52 @@ a:is(.btn1, .btn2, .btn3):not(.knav__mcta a) {
 .has-kcur a:is(.btn1, .btn2, .btn3):not(.knav__mcta a) {
   cursor: pointer;
 }
+
+/* 3. "Become the First" buttons (V1 fixes doc, N3): the same hover and arrow as
+ *    the header button. A flat #c0d4d7 fill grows from the pointer instead of
+ *    the teal gradient, the label stays put, and the arrow is always there
+ *    (06-main.js now gives btn1 the header's arrow too). The colours at rest
+ *    were already the header's. btn2 is a different button and is left alone. */
+html body .btn1::before {
+  background: #c0d4d7 !important;
+}
+html body .btn1 .bl,
+html body .btn1:hover .bl {
+  transform: none;
+}
+html body .btn1 .bi,
+html body .btn1:hover .bi {
+  opacity: 1;
+  transform: none;
+}
+
+/* 4. The Kailo icon in the product purple (V1 fixes doc, N4), wherever Kailo
+ *    appears: the hero card, the phone chat and the agent access card. One
+ *    place to change it; the mark stays white. */
+:root {
+  --kailo: #534ab7;
+  --kailo-end: #3f3894;
+}
+html:root body .aiav,
+html:root body :is(#agent, #aiWin, #card, #aiFeed) .aiav {
+  background: linear-gradient(135deg, var(--kailo), var(--kailo-end)) !important;
+  color: #fff !important;
+}
+
+/* 5. Nothing may sit on top of the hero's "Become the First" and take its
+ *    clicks (V1 fixes doc, N3): the "Total balance" figure is only a picture
+ *    and passes clicks through, and the loading screen stops taking them as
+ *    soon as it starts to fade. */
+#total,
+#total * {
+  pointer-events: none;
+}
+html.phero-ready #ploader {
+  pointer-events: none;
+}
+
+/* 6. "Humans retain control": five steps, Approve and Execute separate (V1 fixes doc, 5.2). The last step keeps the
+   closing line. The section keeps the handover's scroll length: the page background moves with the scroll through
+   this section, so a longer one would shift the background of everything after it. */
+html body #aiL #ai4{border-bottom:0}
+html body #aiL #ai5{border-bottom:1px solid rgba(4,24,32,.2)}

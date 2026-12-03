@@ -9,7 +9,8 @@ import "./about.css";
 // no About design): a text hero, a statement section with the handover's
 // particle scene (four separate blocks that become the Kai coin as the section
 // scrolls: "Finance is fragmented, Kai unifies it"), and the team as .person
-// cards with the portrait frame used for testimonials.
+// cards with the portrait frame used for testimonials. The team is the three
+// leaders only (V1 fixes doc, N6, 3 Dec 2026).
 
 const DESCRIPTION =
   "We're building financial infrastructure for AI agents to act on behalf of people and businesses. Humans retain control. Agents execute.";
@@ -45,16 +46,6 @@ const LEADERS: Person[] = [
     linkedin: "https://www.linkedin.com/in/linafabri/",
     bio: "Global product executive with proven track record of building robust AI driven payment platforms.",
   },
-];
-
-const TEAM: Person[] = [
-  { name: "Galateia Charalampous", role: "Group Director", photo: "galateia-charalampous" },
-  { name: "David Dadon", role: "Head of Financial Partnerships", photo: "david-dadon" },
-  { name: "Ziv Oz", role: "Head of Marketing", photo: "ziv-oz" },
-  { name: "Tiffany Ben", role: "Operations Manager", photo: "tiffany-ben" },
-  { name: "Liran Yifrah", role: "Operations Specialist", photo: "liran-yifrah" },
-  { name: "Oron Berkovich", role: "Product Manager", photo: "oron-berkovich" },
-  { name: "Tal Levi", role: "Product Manager", photo: "tal-levi" },
 ];
 
 // staggered reveal: kai.js adds .in as each card scrolls into view
@@ -142,18 +133,6 @@ export default function AboutPage() {
                 <p>{p.bio}</p>
                 <span className="sr">(LinkedIn, opens in a new tab)</span>
               </a>
-            ))}
-          </div>
-
-          <div className="people people--team">
-            {TEAM.map((p, i) => (
-              <div key={p.name} className="person" data-r="" style={delay(i)}>
-                <Portrait photo={p.photo} />
-                <div className="person__name">
-                  <h3>{p.name}</h3>
-                </div>
-                <span className="card__k">{p.role}</span>
-              </div>
             ))}
           </div>
         </div>
