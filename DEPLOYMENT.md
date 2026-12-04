@@ -34,11 +34,11 @@ PORT=8080 npm start    # any other port
 | Branch | Deploys to |
 | ------ | ---------- |
 | `dev`  | staging    |
-| `main` | production |
+| `prod` | production |
 
 The build and run commands are the same for both, and nothing needs setting per environment.
 
-Production must be built from the `main` branch. On Amplify, a build of any other branch (such as `dev`) automatically points its link previews (`og:url`, `og:image`) at its own `<branch>.<app id>.amplifyapp.com` address, using Amplify's built-in `AWS_APP_ID` and `AWS_BRANCH` (see `src/lib/seo.ts`). Canonical URLs always point to www.kai.xyz.
+Production must be built from the `prod` branch (since 4 December 2026; `main` is no longer deployed). On Amplify, a build of any other branch (such as `dev`) automatically points its link previews (`og:url`, `og:image`) at its own `<branch>.<app id>.amplifyapp.com` address, using Amplify's built-in `AWS_APP_ID` and `AWS_BRANCH` (see `src/lib/seo.ts`). Canonical URLs always point to www.kai.xyz.
 
 **Staging only:** send `X-Robots-Tag: noindex, nofollow` on every response, at the proxy or CDN, to keep staging out of search engines. The app does not send it, because production must stay indexable.
 

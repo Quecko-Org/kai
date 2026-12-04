@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 
 /** The address link previews (og:url, og:image) point at. Social sites fetch
  *  the image from there, so it has to be the site this build is served on.
- *  Amplify sets AWS_APP_ID and AWS_BRANCH while it builds: a branch other than
- *  main (dev) is served at <branch>.<app id>.amplifyapp.com, so its previews
- *  point there. main, and any build outside Amplify, use the live site.
+ *  Amplify sets AWS_APP_ID and AWS_BRANCH while it builds: a branch that is
+ *  not live (such as dev) is served at <branch>.<app id>.amplifyapp.com, so its
+ *  previews point there. prod (the live site since 4 Dec 2026), main (the live
+ *  branch before it), and any build outside Amplify use the live site.
  *  Canonical URLs stay on www.kai.xyz everywhere (metadataBase in the root
  *  layout), so search engines never treat the dev site as its own. */
+const LIVE_BRANCHES = ["prod", "main"];
+
 function shareBase(): string {
   const app = process.env.AWS_APP_ID;
   const branch = process.env.AWS_BRANCH;
-  if (!app || !branch || branch === "main") return "https://www.kai.xyz";
+  if (!app || !branch || LIVE_BRANCHES.includes(branch)) return "https://www.kai.xyz";
   return `https://${branch.toLowerCase().replace(/[^a-z0-9-]/g, "-")}.${app}.amplifyapp.com`;
 }
 
