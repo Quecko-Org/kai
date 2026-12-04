@@ -13,6 +13,7 @@ import WebMobile from "@/components/home/WebMobile";
 import PageScripts from "@/components/PageScripts";
 import { LAND_BITS } from "@/components/home/landBits";
 import { HOME_SCRIPTS, IMPORT_MAP, THREE_SRC } from "@/components/home/scripts";
+import { versioned, versionedScripts } from "@/lib/asset-version";
 import { openGraph } from "@/lib/seo";
 
 const DESCRIPTION = "Financial services built for the AI era. Unified finance. Unlocked limits.";
@@ -34,14 +35,15 @@ export default function HomePage() {
   // <head>, ahead of the import map in the body, and a module fetch that starts
   // before the import map makes the browser discard the map, which would break
   // every `import "three"`.
-  for (const script of HOME_SCRIPTS) {
+  const scripts = versionedScripts(HOME_SCRIPTS);
+  for (const script of scripts) {
     if (!script.module) preload(script.src, { as: "script" });
   }
   // The hero and three.js do start downloading with the page (V1 fixes doc,
   // N1), through a plain preload with crossorigin rather than a modulepreload:
   // it fetches only the file and resolves no imports, so it cannot get ahead
   // of the import map, and the module script then takes the file from it.
-  preload("/assets/phero.js", { as: "script", crossOrigin: "anonymous" });
+  preload(versioned("/assets/phero.js"), { as: "script", crossOrigin: "anonymous" });
   preload(THREE_SRC, { as: "script", crossOrigin: "anonymous" });
 
   return (
@@ -86,7 +88,7 @@ export default function HomePage() {
         crossOrigin="anonymous"
         media="(max-width: 759px)"
       />
-      <PageScripts scripts={HOME_SCRIPTS} />
+      <PageScripts scripts={scripts} />
     </>
   );
 }

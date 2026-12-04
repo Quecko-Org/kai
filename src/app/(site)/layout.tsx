@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import PageScripts from "@/components/PageScripts";
 import { SITE_SCRIPTS } from "@/components/site/scripts";
+import { versionedScripts } from "@/lib/asset-version";
 import WaitlistDialog from "@/components/waitlist/WaitlistDialog";
 // See the note in the homepage layout: the two designs must not share a
 // stylesheet. This one covers the waitlist, About, Careers and the legal pages.
@@ -22,7 +23,8 @@ export default function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  for (const script of SITE_SCRIPTS) preload(script.src, { as: "script" });
+  const scripts = versionedScripts(SITE_SCRIPTS);
+  for (const script of scripts) preload(script.src, { as: "script" });
 
   return (
     <>
@@ -38,7 +40,7 @@ export default function SiteLayout({
       {children}
       <Footer />
       <WaitlistDialog />
-      <PageScripts scripts={SITE_SCRIPTS} />
+      <PageScripts scripts={scripts} />
     </>
   );
 }
