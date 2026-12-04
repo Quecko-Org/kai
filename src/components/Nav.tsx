@@ -1,4 +1,3 @@
-import Arrow from "@/components/icons/Arrow";
 import ArrowUpRight from "@/components/icons/ArrowUpRight";
 import KaiLogo from "@/components/icons/KaiLogo";
 
@@ -62,7 +61,7 @@ export default function Nav({ variant = "site" }: Props) {
             <a className="btn1" href="/waitlist" {...waitlist}>
               <span className="bl">Become the First</span>
               <span className="bi" aria-hidden="true">
-                <Arrow />
+                <ArrowUpRight />
               </span>
             </a>
           </div>
