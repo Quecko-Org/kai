@@ -85,3 +85,18 @@ html body #aiL #ai5{border-bottom:1px solid rgba(4,24,32,.2)}
 html body #bub.pfix:has(#bt:empty) {
   border-radius: calc(var(--u) * 18) calc(var(--u) * 18) calc(var(--u) * 4) calc(var(--u) * 18) !important;
 }
+
+/* 8. Phones with a short screen (an iPhone with Chrome's or Safari's bars showing, about 665px of page): the hero's
+   text and "Become the First" sit under the Kailo card and reach past the bottom of the dark panel. The panel carries
+   on under them in its own bottom colour, as far as the page script sets --skirt (06-main.js), so the button never
+   leaves the section. 0 on taller screens. */
+html body #clip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: var(--skirt, 0px);
+  background: #020a0c;
+  pointer-events: none;
+}
