@@ -565,7 +565,7 @@ const stepsFrame = Pn => {
   const rows = document.querySelectorAll('#agent .kst-r'); if (!rows.length) return;
   if (stepsFrame.p === Pn) return; stepsFrame.p = Pn;   // nothing to write while the card's progress is the same (a write on every frame makes a pinned hero jitter on iPhones)
   [[56, 59], [60, 63], [64, 67]].forEach(([a, b], i) => { if (!rows[i]) return; const v = Math.min(1, Math.max(0, (Pn - a) / (b - a))); rows[i].style.opacity = v; rows[i].style.transform = `translateY(${((1 - v) * 8).toFixed(1)}px)`; });
-  rows.forEach(r => { r.classList.toggle('done', Pn >= 97); r.classList.remove('busy'); });
+  rows.forEach(r => { const d = Pn >= 97; if (r.classList.contains('done') !== d) r.classList.toggle('done', d); if (r.classList.contains('busy')) r.classList.remove('busy'); });
 };
 // the page's scene1() sets the panel's edges again each time it runs, so this follows every call to it
 const tallAgent = Pn => { const ag = $('agent'); if (ag && Pn > 0 && innerWidth >= 1101) { if (ag.dataset.pb !== ag.style.bottom) { const du = typeof DU === 'function' ? DU() : 1, b0 = parseFloat(ag.style.bottom) || 0; ag.style.bottom = (b0 - 110 * du) + 'px'; ag.dataset.pb = ag.style.bottom; } } };
@@ -669,10 +669,12 @@ function frame() {
     const b = bub ? bub.getBoundingClientRect() : null, orbPx = ORB_R * .8 / wpp, pulse = 1 + .07 * Math.sin(t * 2.3);
     const bo = gScreen.bubOn, ox = ocx, oy = ocy;
     const bx = b ? b.left + b.width / 2 - r.left : ox, by = b ? b.top + b.height / 2 - r.top : oy;
-    Object.assign(glow.style, { left: (ox + (bx - ox) * bo) + 'px', top: (oy + (by - oy) * bo) + 'px',
-      width: (orbPx * 3.2 * (1 - bo) + (b ? b.height : 60) * 4 * bo) * pulse + 'px',   // round glow, same as its height
-      height: (orbPx * 3.2 * (1 - bo) + (b ? b.height : 60) * 4 * bo) * pulse + 'px',
-      opacity: (Math.max(gScreen.orb, bo) * (.75 + .25 * Math.sin(t * 2.3))).toFixed(3) });
+    // the glow is moved and sized with a transform only (no left/top/width/height): a size change on every frame
+    // forces a layout of the pinned hero on every frame, which makes its content shake on iPhones while scrolling
+    { const gs = (orbPx * 3.2 * (1 - bo) + (b ? b.height : 60) * 4 * bo) * pulse;
+      if (!glow._t) { glow._t = 1; Object.assign(glow.style, { left: '0', top: '0', width: '400px', height: '400px', marginLeft: '-200px', marginTop: '-200px' }); }
+      glow.style.transform = `translate3d(${(ox + (bx - ox) * bo).toFixed(2)}px,${(oy + (by - oy) * bo).toFixed(2)}px,0) scale(${(gs / 400).toFixed(4)})`;
+      glow.style.opacity = (Math.max(gScreen.orb, bo) * (.75 + .25 * Math.sin(t * 2.3))).toFixed(3); }
   }
   if (window.__preHook) window.__preHook();
   if (Pn < 2) pointerOnLand();
