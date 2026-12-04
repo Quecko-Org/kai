@@ -563,6 +563,7 @@ const stepsFrame = Pn => {
   // the Terminal dashboard's four steps: each slides in, the swap fills and counts up, then all tick off once approved
   // the rule's three rows appear one by one, then all tick off once the rule is approved
   const rows = document.querySelectorAll('#agent .kst-r'); if (!rows.length) return;
+  if (stepsFrame.p === Pn) return; stepsFrame.p = Pn;   // nothing to write while the card's progress is the same (a write on every frame makes a pinned hero jitter on iPhones)
   [[56, 59], [60, 63], [64, 67]].forEach(([a, b], i) => { if (!rows[i]) return; const v = Math.min(1, Math.max(0, (Pn - a) / (b - a))); rows[i].style.opacity = v; rows[i].style.transform = `translateY(${((1 - v) * 8).toFixed(1)}px)`; });
   rows.forEach(r => { r.classList.toggle('done', Pn >= 97); r.classList.remove('busy'); });
 };
