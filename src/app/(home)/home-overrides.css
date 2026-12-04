@@ -100,3 +100,14 @@ html body #clip::before {
   background: #020a0c;
   pointer-events: none;
 }
+
+/* 9. Touch screens: the pinned hero is held with position:fixed while it is pinned (06-main.js, pinHero), because a
+   sticky element shifts by a few pixels during a scroll on iPhones. It sits exactly where the sticky one sits: the
+   top of the screen, full width, the same height. */
+html:root body #s1 > #st1.pinfix {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+}
