@@ -90,7 +90,7 @@ HTML responses also carry `Vary: rsc, next-router-state-tree, next-router-prefet
 
 1. These return 200:
    - `/`, `/about`, `/careers`, `/waitlist`
-   - `/careers/chief-compliance-officer`, `/careers/compliance-agent`, `/careers/chief-financial-officer`
+   - `/careers/senior-compliance-officer`, `/careers/compliance-agent`, `/careers/chief-financial-officer`
    - `/terms-of-service`, `/privacy-notice`, `/cookie-notice`, `/risk-warning`, `/acceptable-use-policy`
 2. `curl -I https://<host>/about.html` returns 308 with `location: /about`.
 3. `/assets/documents/privacy_notice.pdf` returns 200 with `Content-Type: application/pdf`.

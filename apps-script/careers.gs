@@ -63,10 +63,19 @@ const RECAPTCHA_MIN_SCORE = 0.5;
 // Only these three positions may be submitted. Anything else is rejected, so a
 // crafted request cannot invent a job.
 const POSITIONS = [
-  "Chief Compliance Officer (CCO)",
+  "Senior Compliance Officer",
   "Compliance Agent",
   "Chief Financial Officer (CFO)",
 ];
+
+// A position that was renamed. A job page that somebody still has open from
+// before the rename (or that a cache still holds) sends the old name. It is
+// accepted and recorded under the new one, so the sheet, the stored file name
+// and the notification only ever show the current title, and nobody's
+// application is turned away because of the rename.
+const RENAMED = {
+  "Chief Compliance Officer (CCO)": "Senior Compliance Officer",
+};
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_COVER_CHARS = 1200;
@@ -89,6 +98,9 @@ function doGet() {
   out.checks.sheetIdSet = !!SHEET_ID;
   out.checks.captchaSecretSet =
     !!PropertiesService.getScriptProperties().getProperty("CAPTCHA_SECRET");
+  // Which job titles this deployed version accepts. After a title changes,
+  // this is how to see that the new version is the one that is live.
+  out.checks.positions = POSITIONS;
 
   try {
     out.checks.folderName = DriveApp.getFolderById(FOLDER_ID).getName();
@@ -146,7 +158,8 @@ function doPost(e) {
     const lastName = safe(data.lastName);
     const email = safe(data.email);
     const phone = safe(data.phone);
-    const position = safe(data.positionAppliedFor);
+    let position = safe(data.positionAppliedFor);
+    if (RENAMED.hasOwnProperty(position)) position = RENAMED[position];
     const coverLetter = safe(data.coverLetter);
 
     if (!firstName || !lastName || !email || !phone) {

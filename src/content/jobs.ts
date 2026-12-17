@@ -35,10 +35,10 @@ const ABOUT_US_CYPRUS =
 
 export const JOBS: Job[] = [
   {
-    slug: "chief-compliance-officer",
-    title: "Chief Compliance Officer (CCO)",
+    slug: "senior-compliance-officer",
+    title: "Senior Compliance Officer",
     description:
-      "Chief Compliance Officer (CCO) at Kai. Limassol, Cyprus (hybrid). Full-time. Apply through the Kai website.",
+      "Senior Compliance Officer at Kai. Limassol, Cyprus (hybrid). Full-time. Apply through the Kai website.",
     company: "D.L. Certify Services Ltd (Kai group)",
     location: "Limassol, Cyprus (hybrid)",
     employment: "Full-time",
@@ -49,7 +49,7 @@ export const JOBS: Job[] = [
         id: "the-role",
         heading: "The role",
         paragraphs: [
-          "As Chief Compliance Officer, you will be the group-level officer overseeing our regulatory operations under the EU framework and MiCA. You will work closely with our regional MLROs in Switzerland (Swiss SRO licence) and Latvia (MiCA), keep compliance standards consistent across the group, and work with product, engineering and operations so that controls are designed into the platform from the start.",
+          "As Senior Compliance Officer, you will be the group-level officer overseeing our regulatory operations under the EU framework and MiCA. You will work closely with our regional MLROs in Switzerland (Swiss SRO licence) and Latvia (MiCA), keep compliance standards consistent across the group, and work with product, engineering and operations so that controls are designed into the platform from the start. This is a hybrid role combining hands-on execution with team management responsibilities.",
         ],
       },
       {
@@ -77,6 +77,8 @@ export const JOBS: Job[] = [
           "Knowledge of the EU regulatory framework and MiCA.",
           "Fluent English.",
           "Able to work from Limassol on a hybrid basis.",
+          "Crypto experience is mandatory and must be clearly detailed in the candidate's CV.",
+          "Experience with surveillance/ monitoring platforms is mandatory and must be explicitly described in the CV.",
         ],
       },
       {
@@ -100,14 +102,14 @@ export const JOBS: Job[] = [
     company: "D.L. Certify Services Ltd (Kai group)",
     location: "Limassol, Cyprus (hybrid)",
     employment: "Full-time",
-    reportsTo: "Chief Compliance Officer (CCO)",
+    reportsTo: "Senior Compliance Officer",
     sections: [
       { id: "about-us", heading: "About us", paragraphs: [ABOUT_US_CYPRUS] },
       {
         id: "the-role",
         heading: "The role",
         paragraphs: [
-          "As a Compliance Agent, you will do the group's day-to-day compliance work and report to the Chief Compliance Officer. You will carry out checks, monitoring, case handling and documentation in the same compliance domains overseen by the CCO, and you will prepare reports and escalations for the CCO. This is a hands-on execution role. You will not own policy, strategy or regulator-facing leadership.",
+          "As a Compliance Agent, you will do the group's day-to-day compliance work and report to the Senior Compliance Officer. You will carry out checks, monitoring, case handling and documentation in the same compliance domains overseen by the Senior Compliance Officer, and you will prepare reports and escalations for the Senior Compliance Officer. This is a hands-on execution role. You will not own policy, strategy or regulator-facing leadership.",
         ],
       },
       {
@@ -115,14 +117,14 @@ export const JOBS: Job[] = [
         heading: "Key responsibilities",
         list: [
           "Perform KYC/KYB and CDD/EDD checks and reviews, including higher-risk relationships.",
-          "Carry out transaction screening and transaction monitoring, including alert handling, and support the CCO on alert tuning and suppression.",
-          "Handle case management work from alert to investigation, document findings and escalate decisions to the CCO.",
-          "Prepare CTR and SAR drafts and supporting files for the CCO and the regional MLROs.",
-          "Support the CCO on the group risk matrix and risk assessment, including evidence gathering and record keeping.",
-          "Apply group compliance policies, procedures and standards, and support the CCO in keeping them current.",
-          "Support work under the EU framework and MiCA, and work with the CCO and the regional MLROs as directed.",
-          "Prepare compliance reports and escalations for the CCO.",
-          "Support the CCO on compliance requirements for new products, markets and features.",
+          "Carry out transaction screening and transaction monitoring, including alert handling, and support the Senior Compliance Officer on alert tuning and suppression.",
+          "Handle case management work from alert to investigation, document findings and escalate decisions to the Senior Compliance Officer.",
+          "Prepare CTR and SAR drafts and supporting files for the Senior Compliance Officer and the regional MLROs.",
+          "Support the Senior Compliance Officer on the group risk matrix and risk assessment, including evidence gathering and record keeping.",
+          "Apply group compliance policies, procedures and standards, and support the Senior Compliance Officer in keeping them current.",
+          "Support work under the EU framework and MiCA, and work with the Senior Compliance Officer and the regional MLROs as directed.",
+          "Prepare compliance reports and escalations for the Senior Compliance Officer.",
+          "Support the Senior Compliance Officer on compliance requirements for new products, markets and features.",
         ],
       },
       {
@@ -144,7 +146,7 @@ export const JOBS: Job[] = [
         heading: "What we offer",
         list: [
           "A hands-on role in a regulated, multi-jurisdiction fintech group.",
-          "Work with the Chief Compliance Officer on the group's day-to-day compliance operations.",
+          "Work with the Senior Compliance Officer on the group's day-to-day compliance operations.",
           "A competitive package based on experience.",
           "An international team.",
         ],
@@ -236,5 +238,5 @@ export const JOBS: Job[] = [
   },
 ];
 
-/** The listing on /careers is in the live page's order: CCO, Compliance Agent, CFO. */
+/** The listing on /careers is in the live page's order: Senior Compliance Officer, Compliance Agent, CFO. */
 export const jobBySlug = (slug: string) => JOBS.find((job) => job.slug === slug);
