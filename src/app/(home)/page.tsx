@@ -10,21 +10,15 @@ import PageChrome from "@/components/home/PageChrome";
 import Personal from "@/components/home/Personal";
 import Security from "@/components/home/Security";
 import WebMobile from "@/components/home/WebMobile";
+import JsonLd from "@/components/JsonLd";
 import PageScripts from "@/components/PageScripts";
 import { LAND_BITS } from "@/components/home/landBits";
 import { HOME_SCRIPTS, IMPORT_MAP, THREE_SRC } from "@/components/home/scripts";
 import { versioned, versionedScripts } from "@/lib/asset-version";
-import { openGraph } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
+import { FAQ_PAGE, ORGANIZATION, WEBSITE } from "@/lib/structured-data";
 
-const DESCRIPTION = "Financial services built for the AI era. Unified finance. Unlocked limits.";
-
-export const metadata: Metadata = {
-  // the handover title, as is (not run through the "%s | Kai" template)
-  title: { absolute: "Kai" },
-  description: DESCRIPTION,
-  alternates: { canonical: "/" },
-  openGraph: openGraph("Kai", DESCRIPTION, "/"),
-};
+export const metadata: Metadata = pageMetadata("/");
 
 export default function HomePage() {
   // In the handover these scripts were inline, so they cost no requests. As
@@ -48,16 +42,26 @@ export default function HomePage() {
 
   return (
     <>
+      {/* Structured data for search engines and AI search (SEO & GEO doc,
+          task 5): who Kai is, the site, and the six questions of the FAQ
+          section. */}
+      <JsonLd data={ORGANIZATION} />
+      <JsonLd data={WEBSITE} />
+      <JsonLd data={FAQ_PAGE} />
       <PageChrome />
-      <Hero />
-      <Agents />
-      <Kailo />
-      <Personal />
-      <Business />
-      <Security />
-      <WebMobile />
-      <Faq />
-      <Join />
+      {/* The page's main content as one landmark (SEO & GEO doc, task 3); the
+          header and footer are outside it, in the layout. */}
+      <main id="main">
+        <Hero />
+        <Agents />
+        <Kailo />
+        <Personal />
+        <Business />
+        <Security />
+        <WebMobile />
+        <Faq />
+        <Join />
+      </main>
 
       {/* Resolves the bare "three" specifier for the module scripts. It has to
           be in the document before any of them load. */}

@@ -1,19 +1,11 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/legal/LegalPage";
-import { openGraph } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 // Generated from the live privacy-notice.html (text and document markup as
 // published); the page around it is components/legal/LegalPage.
 
-const DESCRIPTION =
-  "Coin Bridge AG a subsidiary of D.L. Certify Global Group Ltd. (Cyprus) | Privacy Notice | kai.xyz";
-
-export const metadata: Metadata = {
-  title: "Privacy Notice",
-  description: DESCRIPTION,
-  alternates: { canonical: "/privacy-notice" },
-  openGraph: openGraph("Kai — Privacy Notice", DESCRIPTION, "/privacy-notice"),
-};
+export const metadata: Metadata = pageMetadata("/privacy-notice");
 
 const TOC = [
   { id: "1-general-introduction", label: "1. General Introduction" },
@@ -32,6 +24,7 @@ const TOC = [
 export default function PrivacyNoticePage() {
   return (
     <LegalPage
+      path="/privacy-notice"
       title={<>Privacy Notice</>}
       docRef={<>PN-POL-01 | Version 1.2</>}
       running={<>Coin Bridge AG a subsidiary of D.L. Certify Global Group Ltd. (Cyprus) | Privacy Notice | kai.xyz</>}

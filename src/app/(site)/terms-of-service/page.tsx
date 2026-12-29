@@ -1,19 +1,11 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/legal/LegalPage";
-import { openGraph } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 // Generated from the live terms-of-service.html (text and document markup as
 // published); the page around it is components/legal/LegalPage.
 
-const DESCRIPTION =
-  "Coin Bridge AG a subsidiary of D.L. Certify Global Group Ltd. (Cyprus) | Terms of Service | kai.xyz";
-
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  description: DESCRIPTION,
-  alternates: { canonical: "/terms-of-service" },
-  openGraph: openGraph("Kai — Terms of Service", DESCRIPTION, "/terms-of-service"),
-};
+export const metadata: Metadata = pageMetadata("/terms-of-service");
 
 const TOC = [
   { id: "1-agreement", label: "1. Agreement" },
@@ -45,6 +37,7 @@ const TOC = [
 export default function TermsOfServicePage() {
   return (
     <LegalPage
+      path="/terms-of-service"
       title={<>Terms of Service</>}
       docRef={<>TOS-01 | Version 1.0</>}
       running={<>Coin Bridge AG a subsidiary of D.L. Certify Global Group Ltd. (Cyprus) | Terms of Service | kai.xyz</>}

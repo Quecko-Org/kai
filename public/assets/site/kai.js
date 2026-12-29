@@ -377,13 +377,14 @@
      here are not used in the Next.js build. The forms and the #waitlist dialog
      are React components (src/components/waitlist) that send sign-ups to the
      Apps Script endpoint; the handover version only validated and showed the
-     done panel. The generic dialog closing below is kept as it was. */
+     done panel. The close button's handling below is kept as it was. Closing
+     on a click of the dimmed background moved to the dialog's own component
+     (WaitlistDialog.tsx): the line that was here closed the popup on any click
+     that landed on the <dialog> element, which includes letting go of the
+     mouse outside the popup after selecting text in a field. */
   doc.addEventListener("click", function (e) {
     var x = e.target.closest && e.target.closest("[data-close]");
     if (x) { var dl = x.closest("dialog"); dl && dl.close(); }
-  });
-  $$("dialog.kdlg").forEach(function (dl) {
-    dl.addEventListener("click", function (e) { if (e.target === dl) dl.close(); });
   });
 
   /* cookies (S-04) */

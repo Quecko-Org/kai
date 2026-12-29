@@ -12,6 +12,23 @@ import { NextResponse, type NextRequest } from "next/server";
 // was given, so a deploy can be checked from anywhere (see DEPLOYMENT.md): if
 // it says "unknown", the CDN is not passing the country and nobody is blocked.
 
+// The bare domain (SEO & GEO doc, task 2). https://kai.xyz served the same
+// pages as https://www.kai.xyz, so search engines kept both. Every address
+// asked for on kai.xyz, pages and files alike, is now sent for good (301) to
+// the same path on www.kai.xyz, query string kept, in one step. The domain a
+// visitor asked for reaches the app as Host, or as X-Forwarded-Host when a CDN
+// passes the request on. The redirect is never stored by a CDN, so it can
+// never be handed to someone who asked for www. (Old .html addresses on the
+// bare domain are answered by next.config.mjs, which runs first.)
+const BARE_HOST = "kai.xyz";
+const WWW = "https://www.kai.xyz";
+
+function askedHosts(request: NextRequest): string[] {
+  return [request.headers.get("x-forwarded-host"), request.headers.get("host")]
+    .filter((h): h is string => !!h)
+    .map((h) => h.split(",")[0].trim().toLowerCase().replace(/:\d+$/, ""));
+}
+
 const BLOCKED = new Set(["GB"]);
 const COUNTRY_HEADERS = ["cloudfront-viewer-country", "cf-ipcountry", "x-vercel-ip-country"];
 
@@ -47,6 +64,16 @@ p{margin:0;opacity:.8}
 `;
 
 export function proxy(request: NextRequest) {
+  if (askedHosts(request).includes(BARE_HOST)) {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        location: WWW + request.nextUrl.pathname + request.nextUrl.search,
+        "cache-control": "private, no-store",
+      },
+    });
+  }
+
   const seen = COUNTRY_HEADERS.map((h) => request.headers.get(h)?.trim().toUpperCase()).filter(Boolean) as string[];
 
   if (seen.some((c) => BLOCKED.has(c))) {
@@ -72,5 +99,9 @@ export const config = {
   // app's own scripts and styles, or the other files in public/
   matcher: [
     "/((?!_next/static|_next/image|assets/|fonts/|favicon\.ico|icon\.svg|apple-touch-icon\.png|robots\.txt|sitemap\.xml).*)",
+    // and, on the bare domain only, every address, files included: all of it
+    // moves to www (these must be written out here, Next.js reads them at build)
+    { source: "/:path*", has: [{ type: "host", value: "kai\\.xyz" }] },
+    { source: "/:path*", has: [{ type: "header", key: "x-forwarded-host", value: "kai\\.xyz" }] },
   ],
 };

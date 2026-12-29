@@ -1,19 +1,11 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/legal/LegalPage";
-import { openGraph } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 // Generated from the live cookie-notice.html (text and document markup as
 // published); the page around it is components/legal/LegalPage.
 
-const DESCRIPTION =
-  "Coin Bridge AG a subsidiary of D.L. Certify Global Group Ltd. (Cyprus) | Cookie Notice | kai.xyz";
-
-export const metadata: Metadata = {
-  title: "Cookie Notice",
-  description: DESCRIPTION,
-  alternates: { canonical: "/cookie-notice" },
-  openGraph: openGraph("Kai — Cookie Notice", DESCRIPTION, "/cookie-notice"),
-};
+export const metadata: Metadata = pageMetadata("/cookie-notice");
 
 const TOC = [
   { id: "1-introduction", label: "1. Introduction" },
@@ -28,6 +20,7 @@ const TOC = [
 export default function CookieNoticePage() {
   return (
     <LegalPage
+      path="/cookie-notice"
       title={<>Cookie Notice</>}
       docRef={<>CN-POL-01 | Version 1.2</>}
       running={<>Coin Bridge AG a subsidiary of D.L. Certify Global Group Ltd. (Cyprus) | Cookie Notice | kai.xyz</>}

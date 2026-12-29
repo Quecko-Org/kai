@@ -7,9 +7,10 @@ import { SHARE_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.kai.xyz"),
+  // Every page sets its own title, description, Open Graph and Twitter tags
+  // from lib/seo.ts; these are the fallback (the 404 page, for one).
   title: { default: "Kai", template: "%s | Kai" },
   description: "Financial services built for the AI era.",
-  // pages that set their own openGraph rebuild all of it (lib/seo.ts)
   openGraph: { type: "website", siteName: "Kai", locale: "en_US", images: [SHARE_IMAGE] },
   twitter: { card: "summary_large_image" },
   // the client's favicon set (public/): .ico for older browsers and as the

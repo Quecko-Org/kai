@@ -1,19 +1,11 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/legal/LegalPage";
-import { openGraph } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 // Generated from the live acceptable-use-policy.html (text and document markup as
 // published); the page around it is components/legal/LegalPage.
 
-const DESCRIPTION =
-  "Coin Bridge AG a subsidiary of D.L. Certify Global Group Ltd. (Cyprus) | Acceptable Use Policy | kai.xyz";
-
-export const metadata: Metadata = {
-  title: "Acceptable Use Policy",
-  description: DESCRIPTION,
-  alternates: { canonical: "/acceptable-use-policy" },
-  openGraph: openGraph("Kai — Acceptable Use Policy", DESCRIPTION, "/acceptable-use-policy"),
-};
+export const metadata: Metadata = pageMetadata("/acceptable-use-policy");
 
 const TOC = [
   { id: "1-introduction", label: "1. Introduction" },
@@ -26,6 +18,7 @@ const TOC = [
 export default function AcceptableUsePolicyPage() {
   return (
     <LegalPage
+      path="/acceptable-use-policy"
       title={<>Acceptable Use Policy</>}
       docRef={<>AUP-POL-01</>}
       running={<>Coin Bridge AG a subsidiary of D.L. Certify Global Group Ltd. (Cyprus) | Acceptable Use Policy | kai.xyz</>}

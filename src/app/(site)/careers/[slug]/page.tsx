@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ApplicationForm from "@/components/careers/ApplicationForm";
 import Arrow from "@/components/icons/Arrow";
+import JsonLd from "@/components/JsonLd";
 import { JOBS, jobBySlug } from "@/content/jobs";
-import { openGraph } from "@/lib/seo";
+import { pageMetadata, type PagePath } from "@/lib/seo";
+import { breadcrumbs, jobPosting } from "@/lib/structured-data";
 import "../careers.css";
 
 // One page per open position (/careers/<slug>), written out at build time.
@@ -23,12 +25,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const job = jobBySlug((await params).slug);
   if (!job) return {};
-  return {
-    title: job.title + " | Careers",
-    description: job.description,
-    alternates: { canonical: `/careers/${job.slug}` },
-    openGraph: openGraph(job.title + " | Careers | Kai", job.description, `/careers/${job.slug}`),
-  };
+  // the title, description and social copy of each job page are in lib/seo.ts
+  return pageMetadata(`/careers/${job.slug}` as PagePath);
 }
 
 function ApplyButton() {
@@ -48,6 +46,10 @@ export default async function JobPage({ params }: Props) {
 
   return (
     <main id="main" className="lvl4 job">
+      {/* Structured data: the role as a JobPosting, and the page's place in
+          the site (Home > Careers > this role). */}
+      <JsonLd data={jobPosting(job)} />
+      <JsonLd data={breadcrumbs(`/careers/${job.slug}` as PagePath)} />
       <section className="hero hero--text">
         <div className="wrap hero__grid">
           <div className="hero__text">
@@ -81,10 +83,12 @@ export default async function JobPage({ params }: Props) {
                 <b>Company</b>
                 <span>{job.company}</span>
               </li>
-              <li>
-                <b>Location</b>
-                <span>{job.location}</span>
-              </li>
+              {job.location && (
+                <li>
+                  <b>Location</b>
+                  <span>{job.location}</span>
+                </li>
+              )}
               <li>
                 <b>Employment type</b>
                 <span>{job.employment}</span>

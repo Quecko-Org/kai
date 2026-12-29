@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import ArrowUpRight from "@/components/icons/ArrowUpRight";
+import JsonLd from "@/components/JsonLd";
 import { IMPORT_MAP } from "@/components/home/scripts";
 import ParticleScene from "@/components/site/ParticleScene";
-import { openGraph } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
+import { breadcrumbs } from "@/lib/structured-data";
 import "./about.css";
 
 // The live About page's text, in the design system's parts (the handover has
@@ -10,17 +12,11 @@ import "./about.css";
 // particle scene (four separate blocks that become the Kai coin as the section
 // scrolls: "Finance is fragmented, Kai unifies it"), and the team as .person
 // cards with the portrait frame used for testimonials. The team is the three
-// leaders only (V1 fixes doc, N6, 3 Dec 2026).
+// leaders only (V1 fixes doc, N6, 3 Dec 2026). Each photo's alt text is the
+// person's name and role, and the LinkedIn link is the name with its arrow,
+// not the whole card (SEO & GEO doc, task 11).
 
-const DESCRIPTION =
-  "We're building financial infrastructure for AI agents to act on behalf of people and businesses. Humans retain control. Agents execute.";
-
-export const metadata: Metadata = {
-  title: "About",
-  description: DESCRIPTION,
-  alternates: { canonical: "/about" },
-  openGraph: openGraph("About | Kai", DESCRIPTION, "/about"),
-};
+export const metadata: Metadata = pageMetadata("/about");
 
 type Person = { name: string; role: string; photo: string; linkedin?: string; bio?: string };
 
@@ -51,12 +47,12 @@ const LEADERS: Person[] = [
 // staggered reveal: kai.js adds .in as each card scrolls into view
 const delay = (i: number) => ({ "--d": (i % 4) * 0.08 }) as React.CSSProperties;
 
-function Portrait({ photo }: { photo: string }) {
+function Portrait({ photo, alt }: { photo: string; alt: string }) {
   return (
     <div className="pframe">
       <img className="o9-streaks" src="/assets/hero-balance-texture.jpg" alt="" loading="lazy" />
       <div className="o9-pic">
-        <img src={`/assets/team/${photo}.webp`} alt="" width={800} height={800} loading="lazy" />
+        <img src={`/assets/team/${photo}.webp`} alt={alt} width={800} height={800} loading="lazy" />
       </div>
     </div>
   );
@@ -65,6 +61,7 @@ function Portrait({ photo }: { photo: string }) {
 export default function AboutPage() {
   return (
     <main id="main" className="lvl4">
+      <JsonLd data={breadcrumbs("/about")} />
       <script type="importmap" dangerouslySetInnerHTML={{ __html: IMPORT_MAP }} />
 
       <section className="hero hero--text">
@@ -113,26 +110,18 @@ export default function AboutPage() {
 
           <div className="people">
             {LEADERS.map((p, i) => (
-              <a
-                key={p.name}
-                className="person"
-                href={p.linkedin}
-                target="_blank"
-                rel="noopener"
-                data-r=""
-                style={delay(i)}
-              >
-                <Portrait photo={p.photo} />
-                <div className="person__name">
+              <div key={p.name} className="person" data-r="" style={delay(i)}>
+                <Portrait photo={p.photo} alt={`${p.name}, ${p.role}`} />
+                <a className="person__name" href={p.linkedin} target="_blank" rel="noopener">
                   <h3>{p.name}</h3>
                   <span className="tile__go" aria-hidden="true">
                     <ArrowUpRight />
                   </span>
-                </div>
+                  <span className="sr">(LinkedIn, opens in a new tab)</span>
+                </a>
                 <span className="card__k">{p.role}</span>
                 <p>{p.bio}</p>
-                <span className="sr">(LinkedIn, opens in a new tab)</span>
-              </a>
+              </div>
             ))}
           </div>
         </div>

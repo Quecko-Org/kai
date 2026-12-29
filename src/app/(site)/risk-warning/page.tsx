@@ -1,19 +1,11 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/legal/LegalPage";
-import { openGraph } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 // Generated from the live risk-warning.html (text and document markup as
 // published); the page around it is components/legal/LegalPage.
 
-const DESCRIPTION =
-  "Coin Bridge AG a subsidiary of D.L. Certify Global Group Ltd. (Cyprus) | Risk Warning | kai.xyz";
-
-export const metadata: Metadata = {
-  title: "Risk Warning",
-  description: DESCRIPTION,
-  alternates: { canonical: "/risk-warning" },
-  openGraph: openGraph("Kai — Risk Warning", DESCRIPTION, "/risk-warning"),
-};
+export const metadata: Metadata = pageMetadata("/risk-warning");
 
 const TOC = [
   { id: "1-introduction", label: "1. Introduction" },
@@ -25,6 +17,7 @@ const TOC = [
 export default function RiskWarningPage() {
   return (
     <LegalPage
+      path="/risk-warning"
       title={<>Risk Warning</>}
       docRef={<>RW-POL-01 | Version 1.0</>}
       running={<>Coin Bridge AG a subsidiary of D.L. Certify Global Group Ltd. (Cyprus) | Risk Warning | kai.xyz</>}

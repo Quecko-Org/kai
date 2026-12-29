@@ -118,13 +118,22 @@ const hS = (x, z) => { const fx = Math.min(T_N - 1.001, Math.max(0, (x / T_SIZE 
   const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * T_N + i;
   return heights[k] * (1 - u) * (1 - v) + heights[k + 1] * u * (1 - v) + heights[k + T_N] * (1 - u) * v + heights[k + T_N + 1] * u * v; };
 const R_FAR = 620;
-const vn = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), fx = x - X, fy = y - Y, h = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+/* The far ranges are noise on a lattice, one sine per lattice point. Laying out the grains asks for the same few
+   thousand lattice points over a hundred million times, and those sines were most of the three seconds and more the
+   hero took to appear on a desktop once its files were in (team feedback doc, task 1, FB-001). Each lattice point is
+   now worked out once and kept in HC. The values are exactly the same numbers as before, so the land is the same
+   land, grain for grain. Points outside the table (none are, with this land) are worked out directly. */
+const HC = new Float64Array(512 * 512).fill(NaN);
+const hRaw = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+const hLat = (a, b) => { if (a < 0 || a > 511 || b < -256 || b > 255) return hRaw(a, b); const k = a * 512 + b + 256, v = HC[k]; return v === v ? v : (HC[k] = hRaw(a, b)); };
+const vn = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), fx = x - X, fy = y - Y;
   const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-  return (h(X, Y) * (1 - u) + h(X + 1, Y) * u) * (1 - v) + (h(X, Y + 1) * (1 - u) + h(X + 1, Y + 1) * u) * v; };
+  return (hLat(X, Y) * (1 - u) + hLat(X + 1, Y) * u) * (1 - v) + (hLat(X, Y + 1) * (1 - u) + hLat(X + 1, Y + 1) * u) * v; };
 const ridgeB = (x, y) => { let s = 0, a = .5; for (let i = 0; i < 5; i++) { let n = 1 - Math.abs(vn(x, y) * 2 - 1); n = n * n * (3 - 2 * n); s += n * a; x = x * 2.1 + 3.7; y = y * 2.1 - 1.3; a *= .5; } return s; };
 // far ranges: rise beyond the modelled valley and stand on the horizon all the way round
-const hFar = (x, z) => { const r = Math.hypot(x, z); return Math.pow(ridgeB(x * .0032 + 11, z * .0032 - 7), 1.9) * 170 * Math.min(1, Math.max(0, (r - 250) / 170)) + r * r * .00012; };
-const hAll = (x, z) => { const r = Math.hypot(x, z), w = Math.min(1, Math.max(0, (r - 215) / 55)); return w <= 0 ? hS(x, z) : w >= 1 ? hFar(x, z) : hS(x, z) * (1 - w) + hFar(x, z) * w; };
+// (r is the distance from the middle, which the caller has already; within 250 the ridges count for nothing, so they are not worked out there)
+const hFar = (x, z, r) => { const m = Math.min(1, Math.max(0, (r - 250) / 170)); return (m > 0 ? Math.pow(ridgeB(x * .0032 + 11, z * .0032 - 7), 1.9) * 170 * m : 0) + r * r * .00012; };
+const hAll = (x, z) => { const r = Math.hypot(x, z), w = Math.min(1, Math.max(0, (r - 215) / 55)); return w <= 0 ? hS(x, z) : w >= 1 ? hFar(x, z, r) : hS(x, z) * (1 - w) + hFar(x, z, r) * w; };
 // the same heights baked into a wide, coarser map, so the hidden ground matches the far ranges exactly
 const FAR_N = 256, FAR_SIZE = R_FAR * 2;
 const farH = new Float32Array(FAR_N * FAR_N);
@@ -192,12 +201,12 @@ const grains = (() => {
     const n = Math.round(want * w / tot);
     for (let got = 0, tries = 0; got < n && tries < n * 12; tries++) {
     const r = Math.sqrt(r0 * r0 + rnd() * ((r0 + 4) ** 2 - r0 * r0)), a = rnd() * 6.2832, x = Math.cos(a) * r, z = Math.sin(a) * r;
-    const e = r > 230 ? 3 : 1.2, H_ = hAll, h = H_(x, z), gx = (H_(x + e, z) - H_(x - e, z)) / (2 * e), gz = (H_(x, z + e) - H_(x, z - e)) / (2 * e);
+    const e = r > 230 ? 3 : 1.2, H_ = hAll, h = H_(x, z), hE = H_(x + e, z), hW = H_(x - e, z), hS_ = H_(x, z + e), hN = H_(x, z - e), gx = (hE - hW) / (2 * e), gz = (hS_ - hN) / (2 * e);   // the four heights around the grain, each asked for once
     const area = Math.sqrt(1 + gx * gx + gz * gz);                               // true surface area per unit of ground
     if (rnd() > Math.min(area, 2.5) / 2.5) continue;
     got++;
     const nl = Math.hypot(-gx, 1, -gz);
-    const lap = (4 * h - H_(x + e, z) - H_(x - e, z) - H_(x, z + e) - H_(x, z - e)) / (e * e);
+    const lap = (4 * h - hE - hW - hS_ - hN) / (e * e);
     pos.push(x, h, z); nor.push(-gx / nl, 1 / nl, -gz / nl); cre.push(Math.min(1, Math.max(0, lap * .5 - .12))); rn.push(rnd());
     }
   }
@@ -622,8 +631,9 @@ function frame() {
   {
     // the violet orb pours into the speech bubble's shape; the solid bubble absorbs it; then the dust drifts back to the land
     // the bubble and the landscape form in the same moment; on the next scroll everything settles into the land behind the card
-    const back = ss(3, 30, Pn), k3 = Math.min(1, dt * 3);
-    U.uForm.value += (ss(.02, .34, pre) * (1 - back) - U.uForm.value) * Math.min(1, dt * 2.2);   // land -> globe with the icon
+    // (how fast the dust follows the scroll: it used to trail it by about half a second on top of the page's own smooth scrolling, which read as the page being stuck; team feedback doc, task 8, FB-016)
+    const back = ss(3, 30, Pn), k3 = Math.min(1, dt * 5);
+    U.uForm.value += (ss(.02, .34, pre) * (1 - back) - U.uForm.value) * Math.min(1, dt * 4);   // land -> globe with the icon
     U.uMerge.value += (ss(.36, .58, pre) * (1 - back) - U.uMerge.value) * k3; // -> the violet orb, only passed through on the way
     U.uBub.value += (ss(.36, .58, pre) * (1 - back) - U.uBub.value) * k3;   // same moment as the merge: globe -> bubble in one single transition    // -> bubble + landscape together
     U.uBubUI.value = 0;

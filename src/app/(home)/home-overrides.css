@@ -111,3 +111,91 @@ html:root body #s1 > #st1.pinfix {
   right: 0 !important;
   width: 100% !important;
 }
+
+/* 10. The hero headline is a real <h1> around its two lines (SEO & GEO doc, task 3). The lines are positioned one by
+   one by the page script, as before, so the <h1> draws no box of its own and passes the font size straight through:
+   the headline looks exactly as it did. */
+#st1 > h1.hero-h1 {
+  display: contents;
+  font-size: inherit;
+  margin: 0;
+}
+
+/* 11. Desktop sizing (team feedback doc, task 2: FB-003, FB-004, FB-006, FB-015, FB-017 and the designers' note of
+   28 Dec 2026). From 1200px up the page is drawn in a design unit, --u, the window width / 1920: at 1920 everything
+   has its design size, and on a narrower desktop screen everything shrank with the window, text included. On a
+   1440px MacBook that left the body text at 13.5px, the menu at 10.5px and the small print at 9px.
+   The text sizes, the header (menu, logo, button), the buttons, the notice at the foot of the hero, the store badges
+   and the balance cards now keep their 1920 size on every desktop screen narrower than 1920; from 1920 up they grow
+   with the window exactly as before. --uf is the design unit that never goes under 1px. The layout itself (columns,
+   spacing, pictures, headlines) still follows the window. The header's height is mirrored in 06-main.js (NAVH). */
+@media (min-width: 1200px) {
+  :root {
+    --uf: max(1px, calc(var(--cw) / 1920));
+    --t-title: clamp(calc(var(--uf) * 18), 1.39vw, calc(var(--uf) * 24));
+    --t-body: clamp(calc(var(--uf) * 16), 0.94vw, calc(var(--uf) * 18));
+    --t-small: calc(var(--uf) * 14);
+    --t-micro: calc(var(--uf) * 12);
+  }
+  .knav,
+  .btn1,
+  .btn2,
+  .btn3,
+  .kcomp,
+  .sbadge,
+  .app {
+    --u: var(--uf);
+  }
+  /* the two text sizes of the Security section that are not set through the sizes above */
+  .security__legal {
+    font-size: clamp(calc(var(--uf) * 13), 0.84vw, calc(var(--uf) * 16));
+  }
+  .p7-fact {
+    font-size: max(calc(var(--uf) * 14), calc(var(--k) * 18));
+  }
+  /* what is placed against the header follows the header's real height */
+  #panel,
+  #aiPanel,
+  #devPanel {
+    top: calc(var(--uf) * 94 + var(--gutter));
+  }
+  #aiWin {
+    top: calc((var(--uf) * 94 + 100vh - min(calc(var(--u) * 400), 56vh)) / 2);
+  }
+  html body #card {
+    top: calc((var(--uf) * 94 + 100%) / 2);
+  }
+}
+
+/* The "Humans retain control" steps, set closer together where the screen is too short for them
+   (31-desktop-fit.js adds the class). */
+html body #aiL.is-tight {
+  gap: calc(var(--u) * 16) !important;
+}
+html body #aiL.is-tight .ait {
+  padding: calc(var(--sp-m) * 0.3) 0 !important;
+}
+
+/* 12. The balance cards around the Kai logo: a heading that stands out (team feedback doc, task 9, FB-018). It was
+   small, light teal and medium weight; it is now dark, bold and, from tablets up, a size larger. Phones keep the
+   size: their cards are narrower and "EXCHANGE" has to fit beside the icon. */
+.app .tag {
+  color: #0b2e30 !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+}
+@media (min-width: 761px) {
+  .app .tag {
+    font-size: calc(var(--t-small) * 1.5) !important;
+  }
+}
+
+/* 13. Phone mockup: the bar under the total follows the balances (team feedback doc, task 3, FB-008). Of the
+   $144,211.70 total, $29,965 is fiat (the Euro and Dollar accounts) and $114,246 is crypto, about 21 to 79. It was
+   drawn 64 to 36, which belonged to the old numbers. */
+#dev .dbar u {
+  flex: 21;
+}
+#dev .dbar s {
+  flex: 79;
+}

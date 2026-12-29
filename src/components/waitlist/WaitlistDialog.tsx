@@ -9,10 +9,23 @@ import WaitlistForm from "@/components/waitlist/WaitlistForm";
 // dialog cannot open. As in the handover, reopening after a sign-up starts a
 // fresh form, while a half-filled form is kept if the dialog was only closed.
 
+/** True when the pointer is on the dimmed background, not on the popup. A
+ *  press on the background reaches the <dialog> element itself, but so does a
+ *  press on the popup's own scrollbar or edge, so the position is checked too. */
+function onBackdrop(event: React.MouseEvent<HTMLDialogElement>): boolean {
+  if (event.target !== event.currentTarget) return false;
+  const box = event.currentTarget.getBoundingClientRect();
+  return (
+    event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom
+  );
+}
+
 export default function WaitlistDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [round, setRound] = useState(0);
   const signedUp = useRef(false);
+  // where the mouse button went down, for the background click below
+  const pressedOnBackdrop = useRef(false);
 
   useEffect(() => {
     function onClick(event: MouseEvent) {
@@ -36,9 +49,15 @@ export default function WaitlistDialog() {
       id="waitlist"
       aria-labelledby="wl-t"
       ref={dialog}
-      // a click on the dimmed backdrop lands on the dialog itself
+      // A click on the dimmed background closes the popup (team feedback doc,
+      // task 7). Only a click that both starts and ends there: dragging to
+      // select text in a field and letting go outside must not close it.
+      onPointerDown={(event) => {
+        pressedOnBackdrop.current = onBackdrop(event);
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
+        if (pressedOnBackdrop.current && onBackdrop(event)) event.currentTarget.close();
+        pressedOnBackdrop.current = false;
       }}
     >
       <button
@@ -54,7 +73,7 @@ export default function WaitlistDialog() {
       </button>
       <div className="kdlg__in">
         <h2 id="wl-t">Become the First</h2>
-        <p>Be first to know when Kai platform opens in your country.</p>
+        <p>Be first to know when Kai opens in your country.</p>
         <WaitlistForm
           key={round}
           idPrefix="wl"

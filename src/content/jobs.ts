@@ -1,6 +1,7 @@
 // Open positions: the text of the live job pages (careers/*.html), unchanged.
 // /careers lists them in this order and /careers/<slug> renders each one.
 // A section has either paragraphs or a list, as on the live pages.
+// Each page's title and description for search engines are in lib/seo.ts.
 
 export type JobSection = {
   id: string;
@@ -13,10 +14,21 @@ export type Job = {
   slug: string;
   /** Also what the application form sends as positionAppliedFor. */
   title: string;
-  description: string;
   company: string;
-  location: string;
+  /** As shown on the page. Left out while a role has no confirmed location
+   *  (the CFO role, SEO & GEO doc task 4): the Location line is then not shown
+   *  at all, on the listing and on the job page. */
+  location?: string;
+  /** The same place for search engines (JobPosting jobLocation). */
+  place?: { locality: string; country: string };
   employment: string;
+  /** schema.org employmentType for the JobPosting data. */
+  employmentType: "FULL_TIME" | "PART_TIME" | "CONTRACTOR";
+  /** The day the role went up on this site (JobPosting datePosted, which
+   *  Google requires). 24 Nov 2026 is the day the three roles first went
+   *  live, on the old site (commit f41f69d, "new career form live"). A role
+   *  that is only renamed keeps its date. */
+  datePosted: string;
   reportsTo: string;
   sections: JobSection[];
 };
@@ -37,11 +49,12 @@ export const JOBS: Job[] = [
   {
     slug: "senior-compliance-officer",
     title: "Senior Compliance Officer",
-    description:
-      "Senior Compliance Officer at Kai. Limassol, Cyprus (hybrid). Full-time. Apply through the Kai website.",
     company: "D.L. Certify Services Ltd (Kai group)",
     location: "Limassol, Cyprus (hybrid)",
+    place: { locality: "Limassol", country: "CY" },
     employment: "Full-time",
+    employmentType: "FULL_TIME",
+    datePosted: "2026-11-24",
     reportsTo: "Head of Operations, with regular reporting to the Board of Directors",
     sections: [
       { id: "about-us", heading: "About us", paragraphs: [ABOUT_US_CYPRUS] },
@@ -97,11 +110,12 @@ export const JOBS: Job[] = [
   {
     slug: "compliance-agent",
     title: "Compliance Agent",
-    description:
-      "Compliance Agent at Kai. Limassol, Cyprus (hybrid). Full-time. Apply through the Kai website.",
     company: "D.L. Certify Services Ltd (Kai group)",
     location: "Limassol, Cyprus (hybrid)",
+    place: { locality: "Limassol", country: "CY" },
     employment: "Full-time",
+    employmentType: "FULL_TIME",
+    datePosted: "2026-11-24",
     reportsTo: "Senior Compliance Officer",
     sections: [
       { id: "about-us", heading: "About us", paragraphs: [ABOUT_US_CYPRUS] },
@@ -157,11 +171,11 @@ export const JOBS: Job[] = [
   {
     slug: "chief-financial-officer",
     title: "Chief Financial Officer (CFO)",
-    description:
-      "Chief Financial Officer (CFO) at Kai. [to be confirmed]. Full-time, permanent. Apply through the Kai website.",
     company: "Kai",
-    location: "[to be confirmed]",
+    // no location until one is confirmed: no line on the page, no jobLocation
     employment: "Full-time, permanent",
+    employmentType: "FULL_TIME",
+    datePosted: "2026-11-24",
     reportsTo: "Co-CEOs",
     sections: [
       {

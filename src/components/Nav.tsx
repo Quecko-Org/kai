@@ -42,8 +42,10 @@ export default function Nav({ variant = "site" }: Props) {
   return (
     <header className="knav" id="nav">
       <div className="knav__inner">
-        {/* On the homepage the logo is "#", back to the top without a reload. */}
-        <a className="knav__logo" href={isHome ? "#" : "/"} aria-label="Kai home">
+        {/* A real link to "/" on every page (SEO & GEO doc, task 8). On the
+            homepage a plain click still goes back to the top without a reload:
+            25-footer-social.js handles it. */}
+        <a className="knav__logo" href="/" aria-label="Kai home">
           <KaiLogo />
         </a>
 

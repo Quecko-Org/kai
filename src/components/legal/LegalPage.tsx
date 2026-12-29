@@ -1,3 +1,6 @@
+import JsonLd from "@/components/JsonLd";
+import type { PagePath } from "@/lib/seo";
+import { breadcrumbs } from "@/lib/structured-data";
 import "./legal.css";
 
 // The five legal documents (Terms of Service, Privacy Notice, Cookie Notice,
@@ -10,6 +13,8 @@ import "./legal.css";
 // section in view) and the document on the right, one .doc__sec per heading.
 
 type Props = {
+  /** The page's own address ("/risk-warning"), for its breadcrumb data. */
+  path: PagePath;
   title: React.ReactNode;
   /** The document reference line under the title, e.g. "RW-POL-01 | Version 1.0". */
   docRef: React.ReactNode;
@@ -28,6 +33,7 @@ type Props = {
 };
 
 export default function LegalPage({
+  path,
   title,
   docRef,
   running,
@@ -41,6 +47,7 @@ export default function LegalPage({
 }: Props) {
   return (
     <main id="main" className="lvl4 kleg-page">
+      <JsonLd data={breadcrumbs(path)} />
       <section className="hero hero--text">
         <div className="wrap hero__grid">
           <div className="hero__text">

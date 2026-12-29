@@ -17,6 +17,19 @@ window.__afterHero = function (fn) {
   t = setTimeout(run, 8000);
 };
 
+/* Runs fn once el comes within two and a half screens of what is on screen (or straight away in a browser that
+   cannot tell). The clips of the sections further down wait for this (team feedback doc, task 1; SEO & GEO doc,
+   task 13). They all used to start downloading together the moment the hero was up: about 13 MB of video, the same
+   2 MB clip several times over, whether or not the visitor ever scrolled that far. Each now loads as the visitor
+   gets near it, and is playing well before it is seen. */
+window.__nearView = function (el, fn) {
+  if (!el || !("IntersectionObserver" in window)) { fn(); return; }
+  var io = new IntersectionObserver(function (es) {
+    for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { io.disconnect(); fn(); return; }
+  }, { rootMargin: "250% 0px 250% 0px" });
+  io.observe(el);
+};
+
 window.__vidURL = function (id) {
   var FILES = { vidTurn: "/assets/home/turn.mp4" };
   return FILES[id] || null;

@@ -46,6 +46,7 @@ export const HOME_SCRIPTS: PageScript[] = [
   { src: "/assets/home/28-bubble.js" },
   { src: "/assets/home/29-bubble-font.js" },
   { src: "/assets/home/30-agent-prime.js" },
+  { src: "/assets/home/31-desktop-fit.js" },
   // Module scripts, after every classic one. phero.js comes first (V1 fixes
   // doc, N1): it draws the hero and adds html.phero-ready, which is what lifts
   // the loading screen. The other two draw scenes further down the page; none

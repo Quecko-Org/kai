@@ -93,7 +93,7 @@ export default function Footer({ variant = "site" }: Props) {
                 <li>
                   <a
                     className="of-soc__a"
-                    href="https://www.linkedin.com/company/kai-xyz"
+                    href="https://www.linkedin.com/company/kaiplatform"
                     rel="noopener"
                     target="_blank"
                     aria-label="LinkedIn"

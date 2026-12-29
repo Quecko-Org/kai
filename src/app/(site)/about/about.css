@@ -1,2 +1,7 @@
 /* About: the label above the statement heading */
 .stmt__h .otag{margin-bottom:calc(var(--u)*20)}
+
+/* The LinkedIn link is the person's name with its arrow, not the whole card (SEO & GEO doc, task 11). The arrow
+   answers the pointer as it did when the card was the link; the card itself no longer lifts, since it is not one. */
+a.person__name{color:inherit;text-decoration:none}
+a.person__name:hover .tile__go,a.person__name:focus-visible .tile__go{background:#538188!important;color:#fff!important;transform:translateX(calc(var(--u)*4))}

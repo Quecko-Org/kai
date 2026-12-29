@@ -60,3 +60,14 @@
 .form .check a{text-decoration:underline;text-underline-offset:2px}
 .form__legal strong{font-weight:600;color:var(--ink)}
 .form .btn1:disabled{opacity:.7;pointer-events:none}
+
+/* Waitlist popup: the pointer stays visible (team feedback doc, task 7). The site draws its own pointer and hides the
+   system one (.has-kcur, site.css). A modal dialog is drawn in the browser's top layer, above everything on the page,
+   the site's pointer included, so over the popup and its blurred background there was no pointer at all. While the
+   popup is open the system pointer is used there: an arrow over the popup and the background, a hand over the close
+   button, the other buttons, links, tick boxes and list options, a text cursor in the fields. The site's own pointer
+   is switched off meanwhile, or it would show through the blurred background. */
+.has-kcur .kdlg,.has-kcur .kdlg::backdrop{cursor:auto}
+.has-kcur .kdlg :is(a,button,[role="button"],[role="option"],label.check,.kcombo__btn,.kcombo__opt){cursor:pointer!important}
+.has-kcur .kdlg button:disabled{cursor:default!important}
+html:has(dialog.kdlg[open]) .kcur{opacity:0!important}

@@ -1725,3 +1725,34 @@ html body .btn1,html body .btn2,html body .btn3{border:0!important}
 .legal-end{margin-top:calc(var(--u)*48);padding-top:calc(var(--u)*20);border-top:1px solid rgba(4,24,32,.12);display:grid;gap:calc(var(--u)*6);font-family:var(--body);font-size:var(--t-micro);color:rgba(0,0,0,.5)}
 .legal-end p{margin:0}
 @media (max-width:759px){.legal-table th,.legal-table td{padding:8px 10px}}
+
+/* Desktop sizing (team feedback doc, task 2: FB-003, FB-004, FB-006, FB-015, FB-017 and the designers' note of
+   28 Dec 2026). From 1200px up the pages are drawn in a design unit, --u, the window width / 1920: at 1920 everything
+   has its design size, and on a narrower desktop screen everything shrank with the window, text included. On a
+   1440px MacBook that left the body text at 13.5px, the menu at 10.5px and the small print at 9px.
+   The text sizes, the header (menu, logo, button) and the buttons now keep their 1920 size on every desktop screen
+   narrower than 1920; from 1920 up they grow with the window exactly as before. --uf is the design unit that never
+   goes under 1px. The layout itself (columns, spacing, pictures, headlines) still follows the window. Same rule as
+   on the homepage (home-overrides.css, 11). */
+@media (min-width:1200px){
+  :root{
+    --uf:max(1px,calc(var(--cw) / 1920));
+    --t-title:clamp(calc(var(--uf)*18),1.39vw,calc(var(--uf)*24));
+    --t-body:clamp(calc(var(--uf)*16),.94vw,calc(var(--uf)*18));
+    --t-small:calc(var(--uf)*14);
+    --t-micro:calc(var(--uf)*12);
+    --hdr:calc(var(--uf)*94);
+  }
+  .knav,.btn1,.btn2,.btn3{--u:var(--uf)}
+  /* The waitlist popup keeps its 1920 size too, as long as the whole form fits the window's height: on a low
+     laptop screen (1280x720) it would otherwise be taller than the window and the send button would sit below
+     the fold. There it shrinks just enough to fit, and never below the size it had before. */
+  .kdlg{
+    --uf:clamp(calc(var(--cw) / 1920),calc((100vh - 32px) / 850),max(1px,calc(var(--cw) / 1920)));
+    --u:var(--uf);
+    --t-title:clamp(calc(var(--uf)*18),1.39vw,calc(var(--uf)*24));
+    --t-body:clamp(calc(var(--uf)*16),.94vw,calc(var(--uf)*18));
+    --t-small:calc(var(--uf)*14);
+    --t-micro:calc(var(--uf)*12);
+  }
+}

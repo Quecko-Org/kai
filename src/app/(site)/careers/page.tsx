@@ -1,25 +1,22 @@
 import type { Metadata } from "next";
 import Arrow from "@/components/icons/Arrow";
+import JsonLd from "@/components/JsonLd";
 import { JOBS } from "@/content/jobs";
-import { openGraph } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
+import { breadcrumbs } from "@/lib/structured-data";
 import "./careers.css";
 
 // The live Careers listing in the design system's role list (.roles / .role):
-// the title (to the job page), its three facts, and Apply (to the job page's
-// form). The handover has no Careers design.
+// the title (to the job page), its facts, and Apply (to the job page's form).
+// The handover has no Careers design. A role with no confirmed location has
+// no Location line at all (the CFO role, SEO & GEO doc task 4).
 
-const DESCRIPTION = "Open positions at Kai. See the roles we are hiring for and apply through the site.";
-
-export const metadata: Metadata = {
-  title: "Careers",
-  description: DESCRIPTION,
-  alternates: { canonical: "/careers" },
-  openGraph: openGraph("Careers | Kai", DESCRIPTION, "/careers"),
-};
+export const metadata: Metadata = pageMetadata("/careers");
 
 export default function CareersPage() {
   return (
     <main id="main" className="lvl4">
+      <JsonLd data={breadcrumbs("/careers")} />
       <section className="hero hero--text">
         <div className="wrap hero__grid">
           <div className="hero__text">
@@ -38,10 +35,12 @@ export default function CareersPage() {
                   <a href={`/careers/${job.slug}`}>{job.title}</a>
                 </h2>
                 <dl className="role__facts">
-                  <div>
-                    <dt>Location</dt>
-                    <dd>{job.location}</dd>
-                  </div>
+                  {job.location && (
+                    <div>
+                      <dt>Location</dt>
+                      <dd>{job.location}</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>Employment type</dt>
                     <dd>{job.employment}</dd>

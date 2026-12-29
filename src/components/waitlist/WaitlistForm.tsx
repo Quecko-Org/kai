@@ -278,11 +278,11 @@ export default function WaitlistForm({ idPrefix, where, onDone }: Props) {
 
         <p className="check form__legal">
           <span>
-            <strong>Important:</strong> The Kai platform is currently under development and is not
-            live. The waitlist is for people who want to be notified when Kai launches. Availability
-            will depend on your country of residence and on Kai holding the required licence in that
-            country. Submitting this form does not create any obligation to provide you with access to
-            the Kai platform or its services.
+            <strong>Important:</strong> Kai is currently under development and is not live. The
+            waitlist is for people who want to be notified when Kai launches. Availability will depend
+            on your country of residence and on Kai holding the required licence in that country.
+            Submitting this form does not create any obligation to provide you with access to the Kai
+            platform or its services.
           </span>
         </p>
 
@@ -306,7 +306,7 @@ export default function WaitlistForm({ idPrefix, where, onDone }: Props) {
         <h2 tabIndex={-1} ref={doneHeading}>
           You&apos;re on the list
         </h2>
-        <p>We&apos;ll let you know by email when Kai platform opens in your country.</p>
+        <p>We&apos;ll let you know by email when Kai opens in your country.</p>
         <a className="lnk" href="/#platform">
           See how Kai works{" "}
           <svg className="ar" viewBox="0 0 14 14" fill="none" aria-hidden="true">

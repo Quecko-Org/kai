@@ -1,0 +1,34 @@
+# Kai
+
+> Kai is a fintech company building Kai platform, a unified finance platform for fiat and crypto, powered by Kailo, the Kai agent. Kai is not a bank.
+
+Kai platform is being built as one account for fiat accounts, wallets, crypto trading and stocks, with one balance to spend, trade, invest and move. It is planned for individuals and businesses, for the web and for the Kai app on iOS and Android. Kailo, the Kai agent, is built in, and Kai platform is designed to be agent-ready, with the option to connect external AI agents through MCP within the limits set by the account owner. Kai platform is currently under development and is not live.
+
+Kai is not a bank. Fiat account and banking services, where available, are provided by third-party financial partners. Kai's crypto-asset services are not directed at persons established or situated in the EEA and are available to them only where permitted by applicable law.
+
+## Company and regulatory information
+
+- Operating company: Coin Bridge AG, trading as KAI, Baarerstrasse 25, 6300 Zug, Switzerland
+- Swiss UID: CHE-110.571.003
+- Zug Commercial Register: CH-170.3.027.078-4
+- VQF member no. 10127 (VQF is a Swiss self-regulatory organisation recognised by FINMA under the Swiss Anti-Money Laundering Act; this is not a banking licence)
+
+## Key pages
+
+- [Home](https://www.kai.xyz): Kai platform, unified finance for fiat and crypto, built for the AI era
+- [About Kai](https://www.kai.xyz/about): About Kai and the team
+- [Careers](https://www.kai.xyz/careers): Open positions at Kai
+- [Senior Compliance Officer](https://www.kai.xyz/careers/senior-compliance-officer): Open role, Limassol, Cyprus (hybrid)
+- [Compliance Agent](https://www.kai.xyz/careers/compliance-agent): Open role, Limassol, Cyprus (hybrid)
+- [Chief Financial Officer (CFO)](https://www.kai.xyz/careers/chief-financial-officer): Open role
+- [Waitlist](https://www.kai.xyz/waitlist): Become the First, join the Kai waitlist
+- [Terms of Service](https://www.kai.xyz/terms-of-service): Terms of Service of Coin Bridge AG
+- [Privacy Notice](https://www.kai.xyz/privacy-notice): How personal data is collected and used
+- [Cookie Notice](https://www.kai.xyz/cookie-notice): Cookies used on the Kai website
+- [Risk Warning](https://www.kai.xyz/risk-warning): Risks of digital assets; Kai is not a bank
+- [Acceptable Use Policy](https://www.kai.xyz/acceptable-use-policy): Permitted and prohibited uses
+
+## Official profiles
+
+- [Kai on X](https://x.com/KaiPlatform)
+- [Kai on LinkedIn](https://www.linkedin.com/company/kaiplatform)
