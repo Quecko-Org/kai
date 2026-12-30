@@ -13,7 +13,12 @@ import WebMobile from "@/components/home/WebMobile";
 import JsonLd from "@/components/JsonLd";
 import PageScripts from "@/components/PageScripts";
 import { LAND_BITS } from "@/components/home/landBits";
-import { HOME_SCRIPTS, IMPORT_MAP, THREE_SRC } from "@/components/home/scripts";
+import {
+  HOME_SCRIPTS,
+  IMPORT_MAP,
+  THREE_ADDONS,
+  THREE_SRC,
+} from "@/components/home/scripts";
 import { versioned, versionedScripts } from "@/lib/asset-version";
 import { pageMetadata } from "@/lib/seo";
 import { FAQ_PAGE, ORGANIZATION, WEBSITE } from "@/lib/structured-data";
@@ -39,6 +44,18 @@ export default function HomePage() {
   // of the import map, and the module script then takes the file from it.
   preload(versioned("/assets/phero.js"), { as: "script", crossOrigin: "anonymous" });
   preload(THREE_SRC, { as: "script", crossOrigin: "anonymous" });
+  // The two scenes further down the page and the three.js add-ons they import
+  // are fetched the same way (team feedback doc, task 8): they can then run
+  // while the hero's land is still being worked out, behind the loading
+  // screen, rather than a moment after the hero has appeared, where each made
+  // the page stutter. At low priority, so they never hold up the hero's files.
+  const later = [
+    ...scripts.filter((s) => s.module && !s.src.includes("/phero.js")).map((s) => s.src),
+    ...THREE_ADDONS,
+  ];
+  for (const src of later) {
+    preload(src, { as: "script", crossOrigin: "anonymous", fetchPriority: "low" });
+  }
 
   return (
     <>
@@ -76,7 +93,7 @@ export default function HomePage() {
         id="landBits"
         dangerouslySetInnerHTML={{ __html: LAND_BITS }}
       />
-      {/* The hero's terrain, baked (see public/assets/phero.js): the file for
+      {/* The hero's terrain, baked (see public/assets/phero-build.js): the file for
           this screen width starts downloading with the page. */}
       <link
         rel="preload"

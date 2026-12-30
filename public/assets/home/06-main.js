@@ -248,8 +248,11 @@ document.querySelectorAll(".btn1,.btn2,.btn3").forEach(b=>{/* a button that alre
 function o9tick(){}
 
 try{if(window.Lenis&&!matchMedia("(prefers-reduced-motion: reduce)").matches){window.__len=new Lenis({lerp:.1,wheelMultiplier:1,smoothWheel:true,syncTouch:false});/* the page follows the wheel more closely (team feedback doc, task 8, FB-016: "it takes time until things move"). It was .075 and .9: each turn of the wheel moved the page less and took about a third longer to arrive. These are the library's own defaults. */sys=scrollY}}catch(e){}
-/* fail-safe: if smooth scroll can't move the page (e.g. inside a viewer frame), fall back to native scrolling */
-(function(){let pending=0,t0=0,y0=0;addEventListener("wheel",e=>{if(!window.__len||Math.abs(e.deltaY)<2)return;if(!pending){pending=1;t0=performance.now();y0=scrollY;setTimeout(()=>{pending=0;const canScroll=document.documentElement.scrollHeight>VH()+50;if(window.__len&&canScroll&&Math.abs(scrollY-y0)<1){try{__len.destroy()}catch(_){}window.__len=null;document.documentElement.classList.remove("lenis","lenis-smooth");sys=scrollY}},450)}},{passive:true})})();
+/* fail-safe: if smooth scroll can't move the page (e.g. inside a viewer frame), fall back to native scrolling.
+   It judges only a turn of the wheel that had room to move the page, and only once the page has had frames in which to move (team feedback doc, task 8, FB-016). Before, it asked one thing: has the page moved 450 ms after a turn of the wheel? A turn upwards at the very top of the page, or downwards at the very bottom, cannot move it, so that was read as "cannot scroll" and the smooth scroll was switched off for the rest of the visit: from then on the scenes trailed behind the wheel. The same happened to a turn of the wheel made just before the page was busy for half a second. */
+(function(){let pending=0,y0=0,dir=0,fr=0;const tick=()=>{if(pending){fr++;requestAnimationFrame(tick)}};
+ const check=()=>{if(document.hidden){pending=0;return}if(fr<12){setTimeout(check,200);return}pending=0;const L=window.__len,max=document.documentElement.scrollHeight-VH(),room=dir>0?y0<max-2:y0>2;if(L&&max>50&&room&&!L.isStopped&&!L.isLocked&&Math.abs(scrollY-y0)<1){try{L.destroy()}catch(_){}window.__len=null;document.documentElement.classList.remove("lenis","lenis-smooth");sys=scrollY}};
+ addEventListener("wheel",e=>{if(!window.__len||Math.abs(e.deltaY)<2||e.ctrlKey)return;if(!pending){pending=1;y0=scrollY;dir=Math.sign(e.deltaY);fr=0;requestAnimationFrame(tick);setTimeout(check,450)}},{passive:true})})();
 frame();requestAnimationFrame(loop);
 /* Hero intro: headline words rise in, then a glowing orb appears where the bubble sits, opens into the bubble and types */
 (function(){const red=matchMedia("(prefers-reduced-motion: reduce)").matches,bub=$("bub");
@@ -287,10 +290,14 @@ frame();requestAnimationFrame(loop);
   for(let i=1;i<list.length;i++){const gap=m[i][0]-m[i-1][1];if(isFinite(gap)&&Math.abs(gap)<H*4)list[i].style.marginTop=(G-gap)+"px"}/* skip sections not yet faded in (nothing measurable) instead of pulling them up */   if(false){const g5=document.getElementById("s5");if(g5)g5.style.marginTop=(parseFloat(g5.style.marginTop||0)-H*.165)+"px"}/* phones: original *//* the globe draws low in its frame: tighten the gap above it */
   document.documentElement.classList.remove("kmeasure");scrollTo(0,y);sys=y;if(window.__len){__len.resize();__len.scrollTo(y,{immediate:true})}frame();
  }
- let tm;const go=()=>{clearTimeout(tm);tm=setTimeout(unify,250)};
+ /* The pass moves the page about to take its measurements and then puts it back where it was, and that ends a scroll that is under way. It runs several times in the first seconds (after the fonts, and 1.2, 3 and 6 seconds in), just when a visitor starts to scroll: the page then stopped short, part of the scroll swallowed (team feedback doc, task 8, FB-016: "sometimes gets stuck"). It now waits until the page has been still for a moment; the rules for when it runs are the same. The pass also takes about a tenth of a second, during which nothing else can move, so it lets a moving mouse come to rest first as well (for 3 seconds at most). */
+ let tm,moved=0,ptr=0,since=0,want=0,wt=0;["wheel","scroll","touchmove"].forEach(ev=>addEventListener(ev,()=>{moved=performance.now()},{passive:true}));addEventListener("pointermove",()=>{ptr=performance.now()},{passive:true});
+ const moving=()=>performance.now()-moved<350||!!(window.__len&&__len.isScrolling==="smooth");/* "smooth": a wheel scroll still gliding to its target. (The library's other state, "native", is no use here: after this pass it stays set until the next scroll.) */
+ const when=k=>{want=Math.max(want,k);if(wt)return;since=performance.now();const f=()=>{wt=0;const n=performance.now();if(moving()||(n-ptr<200&&n-since<3000)){wt=setTimeout(f,150);return}const k=want;want=0;if(k===2||(innerWidth>=760&&scrollY<VH()*2.5))unify()};f()};/* 2: always. 1: only on tablets and desktops near the top of the page, as before */
+ const go=()=>{clearTimeout(tm);tm=setTimeout(()=>when(2),250)};
  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{if(document.readyState==="complete")go();else addEventListener("load",go)});
  addEventListener("resize",go);
- [1200,3000,6000].forEach(ms=>setTimeout(()=>{if(innerWidth>=760&&scrollY<VH()*2.5)unify()},ms));
+ [1200,3000,6000].forEach(ms=>setTimeout(()=>when(1),ms));
 })();
 
 document.querySelectorAll("[data-faq]").forEach(list=>{const items=[...list.querySelectorAll(".faq__item")];const set=(it,o)=>{it.classList.toggle("is-open",o);it.querySelector(".faq__q").setAttribute("aria-expanded",String(o))};items.forEach(it=>{it.querySelector(".faq__q").addEventListener("click",()=>{const w=!it.classList.contains("is-open");items.forEach(x=>set(x,false));set(it,w)});if(matchMedia("(hover: hover)").matches)it.addEventListener("pointerenter",()=>{if(it.classList.contains("is-open"))return;items.forEach(x=>set(x,false));set(it,true)})})});   // opens on hover (desktop); click still works

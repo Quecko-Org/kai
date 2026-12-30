@@ -8,7 +8,24 @@ import * as THREE from 'three';
 const host = document.getElementById('heroArt'), cvs = document.getElementById('phero');
 if (!host || !cvs) throw new Error('no particle hero');
 let VW = Math.max(1, cvs.clientWidth), VH = Math.max(1, cvs.clientHeight);
-const renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
+/* Only this script lifts the loading screen (html.phero-ready, set with the hero's first frame). If the hero cannot
+   start at all, the page must still be shown: a browser without WebGL, for one, was left on the loading screen
+   for good. */
+const showPage = () => { if (!window.__loaded) { window.__loaded = true; document.documentElement.classList.add('phero-ready'); } };
+const BUB_SENTENCE = 'Kailo, move \u20ac200 to my savings account every time my salary lands.';   // the prompt the Kailo card answers
+/* The page without its hero: the dark first screen keeps its headline, and the purple pill, which the dust would
+   have opened, stays out of it and then carries its sentence into the Kailo card, as the page's own script expects. */
+const noHero = () => {
+  showPage();
+  const bub = document.getElementById('bub'), bt = document.getElementById('bt'), car = document.getElementById('car');
+  window.__preHook = () => { if (!bub) return; const Pn = typeof P !== 'undefined' && P === P ? P : 0;
+    if ((window.__PRE || 0) < 1 && Pn <= 0) bub.style.opacity = 0;
+    else { if (bt && bt.textContent !== BUB_SENTENCE) bt.textContent = BUB_SENTENCE; if (car) car.style.display = 'none'; } };
+  (function tick() { try { window.__preHook(); } catch (e) {} requestAnimationFrame(tick); })();
+};
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+catch (e) { noHero(); throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(VW, VH, false);
 renderer.setClearColor(0x000000, 0);
@@ -20,126 +37,31 @@ const world = new THREE.Group();              // everything that belongs to the 
 scene.add(world);
 
 
-/* ---------- the terrain model: built once on load, then fixed ----------
-   A winding river valley runs through the middle (the viewer stands on its floor). Mountain ranges with
-   branching ridges rise on both sides. Then thousands of simulated rain droplets erode the slopes, cutting
-   gullies, sharpening ridgelines and laying sediment on the valley floors, which is what makes it read as real land. */
-// terrain:build-start (scripts/terrain.mjs runs exactly this code to write the baked files; rerun it after any change here)
-const T_SIZE = 560, T_N = 512;
-const buildHeights = () => {
-  // small, fast gradient noise
-  const perm = new Uint8Array(512); { const p = [...Array(256).keys()]; let sd = 7;
-    for (let i = 255; i > 0; i--) { sd = (sd * 16807) % 2147483647; const j = sd % (i + 1); [p[i], p[j]] = [p[j], p[i]]; }
-    for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
-  const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
-  const grad = (h, x, y) => { const a = h * 0.0245436926; return Math.cos(a) * x + Math.sin(a) * y; };
-  const noise = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), xf = x - X, yf = y - Y, xi = X & 255, yi = Y & 255;
-    const u = fade(xf), v = fade(yf);
-    const n00 = grad(perm[xi + perm[yi]], xf, yf), n10 = grad(perm[xi + 1 + perm[yi]], xf - 1, yf),
-          n01 = grad(perm[xi + perm[yi + 1]], xf, yf - 1), n11 = grad(perm[xi + 1 + perm[yi + 1]], xf - 1, yf - 1);
-    return ((n00 + u * (n10 - n00)) + v * ((n01 + u * (n11 - n01)) - (n00 + u * (n10 - n00)))) * 1.4; };
-  const fbm = (x, y, o = 6) => { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += noise(x, y) * a; x = x * 2.02 + 17.3; y = y * 2.02 - 9.1; a *= .5; } return s; };
-  const ridged = (x, y) => { let s = 0, a = .5, w = 1; for (let i = 0; i < 6; i++) { let n = 1 - Math.abs(noise(x, y)); n = n * n * (3 - 2 * n); s += n * a * w; w = Math.min(1, n * 1.8); x = x * 2.03 + 5.7; y = y * 2.03 + 3.3; a *= .5; } return s; };
-
-  const N = T_N, H = new Float32Array(N * N), cell = T_SIZE / (N - 1);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = (i / (N - 1) - .5) * T_SIZE, z = (j / (N - 1) - .5) * T_SIZE, r = Math.hypot(x, z);
-    const qx = x * .0055, qz = z * .0055;
-    const wx = qx + fbm(qx + 3.1, qz - 1.7, 4) * .7, wz = qz + fbm(qx - 6.2, qz + 4.4, 4) * .7;   // domain warp: ranges bend and branch
-    const base = fbm(wx, wz) * .5 + .5, rid = ridged(wx * 1.25, wz * 1.25);
-    let m = Math.pow(Math.max(0, base * .75 + rid * .4 - .15), 1.25);   // rounded shoulders, softer summits
-    // the river valley: a meandering corridor through the middle, widening with distance
-    const vz = z - 26 * Math.sin(x * .013) - 11 * Math.sin(x * .029 + 1.3);
-    const vw = 16 + Math.abs(x) * .06;
-    const away = Math.max(0, Math.abs(vz) - vw);
-    const mask = Math.min(1, Math.pow(away / 80, 1.1)) * (.55 + .45 * Math.min(1, r / 130));
-    H[j * N + i] = m * 120 * mask + (fbm(qx * 3, qz * 3, 3) * .5 + .5) * 4 * (1 - mask * .5) + r * r * .00015;
-  }
-
-  // hydraulic erosion (droplet model)
-  const hAt = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, k = yi * N + xi;
-    const a = H[k], b = H[k + 1], c = H[k + N], d = H[k + N + 1];
-    return [a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v, (b - a) * (1 - v) + (d - c) * v, (c - a) * (1 - u) + (d - b) * u]; };
-  let sd = 12345; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const DROPS = innerWidth < 760 ? 60000 : 110000;
-  for (let n = 0; n < DROPS; n++) {
-    let x = rnd() * (N - 3) + 1, y = rnd() * (N - 3) + 1, dx = 0, dy = 0, speed = 1, water = 1, sed = 0;
-    for (let life = 0; life < 40; life++) {
-      const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi;
-      const [h0, gx, gy] = hAt(x, y);
-      dx = dx * .05 - gx * .95; dy = dy * .05 - gy * .95;
-      const len = Math.hypot(dx, dy); if (len < 1e-6) break; dx /= len; dy /= len;
-      x += dx; y += dy;
-      if (x < 1 || y < 1 || x > N - 2 || y > N - 2) break;
-      const dh = hAt(x, y)[0] - h0;
-      const cap = Math.max(-dh * speed * water * 4, .01);
-      const k = yi * N + xi, w = [(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v], ks = [k, k + 1, k + N, k + N + 1];
-      if (sed > cap || dh > 0) {
-        const amt = dh > 0 ? Math.min(dh, sed) : (sed - cap) * .3;
-        sed -= amt; for (let q = 0; q < 4; q++) H[ks[q]] += amt * w[q];
-      } else {
-        const amt = Math.min((cap - sed) * .3, -dh);
-        // erode with a small soft brush so gullies come out smooth rather than pitted
-        for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
-          const wt = (ox === 0 && oy === 0 ? .36 : (ox && oy ? .06 : .1));
-          H[k + oy * N + ox] -= amt * wt;
-        }
-        sed += amt;
-      }
-      speed = Math.sqrt(Math.max(0, speed * speed + dh * 4)); water *= .97;
-    }
-  }
-  // a light smoothing pass: rounds the summits and ridge crests without losing the gullies
-  for (let pass = 0; pass < 2; pass++) {
-    const C = H.slice();
-    for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const k = j * N + i;
-      H[k] = C[k] * .4 + (C[k - 1] + C[k + 1] + C[k - N] + C[k + N]) * .12 + (C[k - N - 1] + C[k - N + 1] + C[k + N - 1] + C[k + N + 1]) * .03; }
-  }
-  return H;
-};
-// terrain:build-end
-/* The model takes over a second to compute (several on a phone), all of it before the hero can show. So the
-   same numbers are baked into two files by scripts/terrain.mjs from the code above and fetched instead (V1 fixes
-   doc, N1); the page starts downloading the right one as it loads. Under 760 px the model uses fewer droplets,
-   hence a file for phones. If the file cannot be had, the land is computed here, as before. */
-const heights = await (async () => {
-  try {
-    const r = await fetch(innerWidth < 760 ? '/assets/home/terrain-m.bin' : '/assets/home/terrain-d.bin');
-    if (r.ok) { const b = await r.arrayBuffer(); if (b.byteLength === T_N * T_N * 4) return new Float32Array(b); }
-  } catch (e) {}
-  return buildHeights();
+/* ---------- the land's numbers: worked out away from the page ----------
+   The land is a river valley between mountain ranges, eroded by simulated rain; over it lie about 700,000
+   grains, each placed on the real surface. Working that out takes a second or more, and it used to happen right
+   here, in one go, before the hero could show: for that long the page could not move at all, not the cursor,
+   not a scroll (team feedback doc, task 8, FB-016). The same code, number for number, now lives in
+   phero-build.js and runs in a worker, started early by home/00-hero-build.js (window.__heroBuild); this file
+   only waits for the answer, and meanwhile the page stays free. The shaders are compiled during that wait.
+   If there is no worker (it could not start, or it failed), the same builder is loaded here and the work is
+   done on the page, as before. */
+const T_SIZE = 560, T_N = 512, R_FAR = 620, FAR_N = 256, FAR_SIZE = R_FAR * 2;   // the same numbers as in phero-build.js
+const HB = window.__heroBuild || null, BUILD_SRC = cvs.dataset.build || '/assets/phero-build.js';
+let builder = null;
+const builderHere = async () => { if (!builder) { await import(BUILD_SRC); builder = self.__kaiHeroBuilder(HB ? HB.width : innerWidth); } return builder; };
+const landP = (async () => {
+  // the baked height map (scripts/terrain.mjs writes it; under 760 px the model is lighter, hence a file for phones)
+  const bytes = HB ? await HB.heights : await (async () => {
+    try { const r = await fetch(innerWidth < 760 ? '/assets/home/terrain-m.bin' : '/assets/home/terrain-d.bin');
+      if (r.ok) { const b = await r.arrayBuffer(); if (b.byteLength === T_N * T_N * 4) return b; } } catch (e) {}
+    return null; })();
+  let m = null;
+  if (HB) try { m = await HB.land; } catch (e) {}
+  if (!m) m = (await builderHere()).land(bytes ? new Float32Array(bytes) : null);   // no worker: here on the page
+  return { ...m, heights: m.heights || new Float32Array(bytes) };
 })();
-const EYE = heights[(T_N >> 1) * T_N + (T_N >> 1)] + 15;
-const hTex = new THREE.DataTexture(heights, T_N, T_N, THREE.RedFormat, THREE.FloatType);
-hTex.magFilter = hTex.minFilter = THREE.LinearFilter; hTex.wrapS = hTex.wrapT = THREE.ClampToEdgeWrapping; hTex.needsUpdate = true;
-
-/* the whole world's height: the modelled valley near the viewer, blending into the distant ranges */
-const hS = (x, z) => { const fx = Math.min(T_N - 1.001, Math.max(0, (x / T_SIZE + .5) * (T_N - 1))), fz = Math.min(T_N - 1.001, Math.max(0, (z / T_SIZE + .5) * (T_N - 1)));
-  const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * T_N + i;
-  return heights[k] * (1 - u) * (1 - v) + heights[k + 1] * u * (1 - v) + heights[k + T_N] * (1 - u) * v + heights[k + T_N + 1] * u * v; };
-const R_FAR = 620;
-/* The far ranges are noise on a lattice, one sine per lattice point. Laying out the grains asks for the same few
-   thousand lattice points over a hundred million times, and those sines were most of the three seconds and more the
-   hero took to appear on a desktop once its files were in (team feedback doc, task 1, FB-001). Each lattice point is
-   now worked out once and kept in HC. The values are exactly the same numbers as before, so the land is the same
-   land, grain for grain. Points outside the table (none are, with this land) are worked out directly. */
-const HC = new Float64Array(512 * 512).fill(NaN);
-const hRaw = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-const hLat = (a, b) => { if (a < 0 || a > 511 || b < -256 || b > 255) return hRaw(a, b); const k = a * 512 + b + 256, v = HC[k]; return v === v ? v : (HC[k] = hRaw(a, b)); };
-const vn = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), fx = x - X, fy = y - Y;
-  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-  return (hLat(X, Y) * (1 - u) + hLat(X + 1, Y) * u) * (1 - v) + (hLat(X, Y + 1) * (1 - u) + hLat(X + 1, Y + 1) * u) * v; };
-const ridgeB = (x, y) => { let s = 0, a = .5; for (let i = 0; i < 5; i++) { let n = 1 - Math.abs(vn(x, y) * 2 - 1); n = n * n * (3 - 2 * n); s += n * a; x = x * 2.1 + 3.7; y = y * 2.1 - 1.3; a *= .5; } return s; };
-// far ranges: rise beyond the modelled valley and stand on the horizon all the way round
-// (r is the distance from the middle, which the caller has already; within 250 the ridges count for nothing, so they are not worked out there)
-const hFar = (x, z, r) => { const m = Math.min(1, Math.max(0, (r - 250) / 170)); return (m > 0 ? Math.pow(ridgeB(x * .0032 + 11, z * .0032 - 7), 1.9) * 170 * m : 0) + r * r * .00012; };
-const hAll = (x, z) => { const r = Math.hypot(x, z), w = Math.min(1, Math.max(0, (r - 215) / 55)); return w <= 0 ? hS(x, z) : w >= 1 ? hFar(x, z, r) : hS(x, z) * (1 - w) + hFar(x, z, r) * w; };
-// the same heights baked into a wide, coarser map, so the hidden ground matches the far ranges exactly
-const FAR_N = 256, FAR_SIZE = R_FAR * 2;
-const farH = new Float32Array(FAR_N * FAR_N);
-for (let j = 0; j < FAR_N; j++) for (let i = 0; i < FAR_N; i++) farH[j * FAR_N + i] = hAll((i / (FAR_N - 1) - .5) * FAR_SIZE, (j / (FAR_N - 1) - .5) * FAR_SIZE);
-const farTex = new THREE.DataTexture(farH, FAR_N, FAR_N, THREE.RedFormat, THREE.FloatType);
-farTex.magFilter = farTex.minFilter = THREE.LinearFilter; farTex.wrapS = farTex.wrapT = THREE.ClampToEdgeWrapping; farTex.needsUpdate = true;
+landP.catch(() => {});
 
 const TERRAIN = `
 uniform float uT;
@@ -155,14 +77,8 @@ float heightAt(vec2 p){
    pass 1 writes depth only, so nearer hills hide everything behind them (only front outlines show);
    pass 2 draws the particles: dots scattered evenly over the real surface area, so steep mountain faces
    are as densely grained as the valley floor. Each dot is anchored to the land and wobbles gently in place. */
-const R_MAX = 260, U = { uT: { value: 0 }, uRot: { value: 0 }, uPx: { value: PX }, uHeight: { value: hTex }, uFar: { value: farTex }, uHit: { value: new THREE.Vector3(0, -999, 0) }, uPush: { value: 0 }, uHitR: { value: 16 } };
-const LITE = innerWidth < 760;
-const RS = LITE ? 230 : 340, AS = LITE ? 700 : 1100, v = [], idx = [];
-const rad = k => 2.5 * Math.pow(R_FAR / 2.5, k / (RS - 1));
-for (let k = 0; k < RS; k++) for (let a = 0; a <= AS; a++) { const th = a / AS * Math.PI * 2, r = rad(k); v.push(Math.cos(th) * r, 0, Math.sin(th) * r); }
-for (let k = 0; k < RS - 1; k++) for (let a = 0; a < AS; a++) { const i0 = k * (AS + 1) + a, i1 = i0 + AS + 1; idx.push(i0, i1, i0 + 1, i0 + 1, i1, i1 + 1); }
-const landGeo = new THREE.BufferGeometry();
-landGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); landGeo.setIndex(idx);
+const U = { uT: { value: 0 }, uRot: { value: 0 }, uPx: { value: PX }, uHeight: { value: null }, uFar: { value: null }, uHit: { value: new THREE.Vector3(0, -999, 0) }, uPush: { value: 0 }, uHitR: { value: 16 } };
+const landGeo = new THREE.BufferGeometry();   // its rings and triangles come with the land (below)
 landGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 400);
 
 const LAND_VS = TERRAIN + `
@@ -189,35 +105,8 @@ world.add(depthMesh);
 // get as many as flat ground), finer near the eye and sparser toward the horizon.
 const KICKS = 14;
 U.uKick = { value: Array.from({ length: KICKS }, () => new THREE.Vector4(0, -999, 0, -99)) };
-const grains = (() => {
-  const MAXD = LITE ? 9 : 17, pos = [], nor = [], cre = [], rn = [];
-  let sd = 99; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const want = LITE ? 360000 : 700000;
-  // distance bands: each band gets exactly its share of grains (finer near the eye, sparse on far ranges)
-  const densAt = r => Math.min(1, Math.max(r > 320 ? .016 : .12, Math.exp(-(r - 12) / 30)));
-  const bands = []; let tot = 0;
-  for (let r0 = 0; r0 < R_FAR; r0 += 4) { const w = densAt(r0 + 2) * Math.PI * ((r0 + 4) ** 2 - r0 ** 2); bands.push([r0, w]); tot += w; }
-  for (const [r0, w] of bands) {
-    const n = Math.round(want * w / tot);
-    for (let got = 0, tries = 0; got < n && tries < n * 12; tries++) {
-    const r = Math.sqrt(r0 * r0 + rnd() * ((r0 + 4) ** 2 - r0 * r0)), a = rnd() * 6.2832, x = Math.cos(a) * r, z = Math.sin(a) * r;
-    const e = r > 230 ? 3 : 1.2, H_ = hAll, h = H_(x, z), hE = H_(x + e, z), hW = H_(x - e, z), hS_ = H_(x, z + e), hN = H_(x, z - e), gx = (hE - hW) / (2 * e), gz = (hS_ - hN) / (2 * e);   // the four heights around the grain, each asked for once
-    const area = Math.sqrt(1 + gx * gx + gz * gz);                               // true surface area per unit of ground
-    if (rnd() > Math.min(area, 2.5) / 2.5) continue;
-    got++;
-    const nl = Math.hypot(-gx, 1, -gz);
-    const lap = (4 * h - hE - hW - hS_ - hN) / (e * e);
-    pos.push(x, h, z); nor.push(-gx / nl, 1 / nl, -gz / nl); cre.push(Math.min(1, Math.max(0, lap * .5 - .12))); rn.push(rnd());
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
-  g.setAttribute('nrm', new THREE.BufferAttribute(new Float32Array(nor), 3));
-  g.setAttribute('crest', new THREE.BufferAttribute(new Float32Array(cre), 1));
-  g.setAttribute('rnd', new THREE.BufferAttribute(new Float32Array(rn), 1));
-  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 900);
-  return g;
-})();
+const grains = new THREE.BufferGeometry();   // filled when the land arrives (below)
+grains.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 900);
 const dotMat = new THREE.ShaderMaterial({
   uniforms: U, transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending,
   vertexShader: `
@@ -343,74 +232,21 @@ dotMesh.renderOrder = 1;
 world.add(dotMesh);
 
 /* ---------- scroll targets: the Kai logotype inside an orb, then one orb ---------- */
-const ORB_R = 15, NG = grains.attributes.position.count;
-{ const a = new Float32Array(NG * 3); let sd = 777; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < NG * 3; i += 3) { a[i] = r(); a[i + 1] = r(); a[i + 2] = r() < .35 ? .56 + r() * .44 : r() * .55; }
-  grains.setAttribute('pq', new THREE.BufferAttribute(a, 3)); }
-grains.setAttribute('tscr', new THREE.BufferAttribute(new Float32Array(NG * 2).fill(-9), 2));
-let textReady = false;
-(async () => {
-  try { await document.fonts.load('600 60px "Clash Display"'); await document.fonts.ready; } catch (e) {}
-  const r = cvs.getBoundingClientRect(), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
-  // draw every word of the real headline exactly where it sits
-  // measure each word by its wrapper (.hw): the word itself (.hwi) is still mid "rise" animation at load and sits lower
-  document.querySelectorAll('#h1 .hwi, #h2 .hwi').forEach(w => { const b = (w.parentElement.classList.contains('hw') ? w.parentElement : w).getBoundingClientRect(), cs = getComputedStyle(w);
-    g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; try { g.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing; } catch (e) {}
-    g.fillText(w.textContent, b.left - r.left, b.top - r.top + parseFloat(cs.fontSize) * .86); });
-  if (!document.querySelector('#h1 .hwi')) ['h1', 'h2'].forEach(id => { const el = $(id); if (!el) return; const b = el.getBoundingClientRect(), cs = getComputedStyle(el);
-    g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; g.fillText(el.textContent.trim(), b.left - r.left, b.top - r.top + parseFloat(cs.fontSize) * .86); });
-  const px = g.getImageData(0, 0, W, H).data, pts = [];
-  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (px[(y * W + x) * 4 + 3] > 120) pts.push(x, y);
-  if (!pts.length) return;
-  const A = grains.attributes.tscr.array; let sd = 31; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < NG; i++) { const k = Math.floor(rr() * pts.length / 2) * 2; A[i * 2] = (pts[k] + rr() * 2) / W * 2 - 1; A[i * 2 + 1] = 1 - (pts[k + 1] + rr() * 2) / H * 2; }
-  grains.attributes.tscr.needsUpdate = true; textReady = true;
-})();
-grains.setAttribute('tgt', new THREE.BufferAttribute(new Float32Array(NG * 3), 3));
-grains.setAttribute('tgt2', new THREE.BufferAttribute(new Float32Array(NG * 3), 3));
-grains.setAttribute('tk', new THREE.BufferAttribute(new Float32Array(NG), 1));
-Object.assign(U, { uForm: { value: 0 }, uMerge: { value: 0 }, uOrbA: { value: 0 }, uLogoA: { value: 0 }, uOrbC: { value: new THREE.Vector3(0, EYE - 3, -60) }, uBub: { value: 0 }, uBubUI: { value: 0 }, uIntro: { value: 0 }, uTxtIn: { value: 0 }, uTxtOut: { value: 0 }, uTanY: { value: .42 }, uAsp: { value: 1.7 }, uTxt: { value: new THREE.Vector4(2, 2, 2, 2) }, uPillC: { value: new THREE.Vector3() }, uPillA: { value: 20 }, uPillB: { value: 3 }, uCamR: { value: new THREE.Vector3(1, 0, 0) }, uCamU: { value: new THREE.Vector3(0, 1, 0) }, uCamF: { value: new THREE.Vector3(0, 0, -1) } });
-(async () => {
+const ORB_R = 15;
+/* (The headline was once drawn in dust too. That has been switched off for a long time (uTxtIn, uTxtOut and isT in
+   the shader), so the grains' places in the text are no longer worked out or sent to the graphics card.) */
+Object.assign(U, { uForm: { value: 0 }, uMerge: { value: 0 }, uOrbA: { value: 0 }, uLogoA: { value: 0 }, uOrbC: { value: new THREE.Vector3(0, 0, -60) }, uBub: { value: 0 }, uBubUI: { value: 0 }, uIntro: { value: 0 }, uTxtIn: { value: 0 }, uTxtOut: { value: 0 }, uTanY: { value: .42 }, uAsp: { value: 1.7 }, uTxt: { value: new THREE.Vector4(2, 2, 2, 2) }, uPillC: { value: new THREE.Vector3() }, uPillA: { value: 20 }, uPillB: { value: 3 }, uCamR: { value: new THREE.Vector3(1, 0, 0) }, uCamU: { value: new THREE.Vector3(0, 1, 0) }, uCamF: { value: new THREE.Vector3(0, 0, -1) } });
+/* the Kai logotype, drawn once into a picture: the builder reads the icon's shape from it */
+const logoP = (async () => {
   const svg = `<svg width="600" height="600" viewBox="-.5 11.5 28.2 28.3" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.3138 12.0881H15.8727C16.0416 12.0881 16.126 12.1726 16.126 12.3414V21.417C16.126 21.5858 16.0416 21.666 15.8727 21.6576C14.2419 21.8737 12.6379 21.9014 11.0605 21.7408V12.3414C11.0605 12.1726 11.145 12.0881 11.3138 12.0881Z" fill="#ffffff"/><path d="M11.0606 18.5888L7.47258 15.1274L3.54688 18.9265C5.64453 20.5061 8.1491 21.4442 11.0606 21.7408L11.2294 21.7619V18.7577L11.0606 18.5888Z" fill="#ffffff"/><path d="M27.1855 23.401V27.9599C27.1855 28.1287 27.1011 28.2131 26.9323 28.2131H17.8567C17.6879 28.2131 17.6077 28.1287 17.6161 27.9599C17.4 26.3291 17.3723 24.725 17.5329 23.1477H26.9323C27.1011 23.1477 27.1855 23.2321 27.1855 23.401Z" fill="#ffffff"/><path d="M20.6851 23.1477L24.1465 19.5597L20.3474 15.634C18.7678 17.7316 17.8297 20.2362 17.5331 23.1477L17.512 23.3165H20.5163L20.6851 23.1477Z" fill="#ffffff"/><path d="M15.8727 39.2726H11.3138C11.145 39.2726 11.0605 39.1882 11.0605 39.0193V29.9437C11.0605 29.7749 11.145 29.6947 11.3138 29.7031C12.9446 29.487 14.5487 29.4593 16.126 29.62V39.0193C16.126 39.1882 16.0416 39.2726 15.8727 39.2726Z" fill="#ffffff"/><path d="M16.1259 32.7719L19.7139 36.2333L23.6396 32.4342C21.542 30.8547 19.0374 29.9166 16.1259 29.62L15.9571 29.5989V32.6031L16.1259 32.7719Z" fill="#ffffff"/><path d="M0.000976562 27.9598L0.000976562 23.4009C0.000976562 23.2321 0.0854004 23.1476 0.254248 23.1476H9.32982C9.49866 23.1476 9.57887 23.2321 9.57042 23.4009C9.78655 25.0317 9.81427 26.6358 9.65358 28.2131H0.254248C0.0854004 28.2131 0.000976562 28.1287 0.000976562 27.9598Z" fill="#ffffff"/><path d="M6.50142 28.2131L3.04004 31.8011L6.83911 35.7268C8.41868 33.6291 9.35677 31.1246 9.65338 28.2131L9.67449 28.0442H6.67027L6.50142 28.2131Z" fill="#ffffff"/><path fill-rule="evenodd" clip-rule="evenodd" d="M41.2312 39.1829C41.3012 39.1362 41.3789 39.0702 41.3983 39.0313C41.4217 38.9847 41.4372 37.0493 41.4372 33.5943V28.2273H41.6004C45.7938 28.2545 47.2084 28.34 48.0556 28.6198C49.2643 29.0201 49.7307 29.5214 50.7916 31.5501C51.0054 31.9582 51.2075 32.3429 51.2424 32.4051C51.2774 32.4673 51.4523 32.8171 51.635 33.1824C51.8137 33.5477 52.3656 34.6203 52.863 35.5725C53.3566 36.5246 53.9473 37.675 54.1727 38.1336C54.4292 38.6505 54.6391 39.0197 54.7246 39.109L54.8645 39.2567L56.4268 39.2839C57.2857 39.2995 58.506 39.2995 59.1395 39.2839C60.2821 39.2528 60.286 39.2528 60.387 39.1596C60.4842 39.0702 60.488 39.0469 60.4686 38.8253C60.4492 38.5688 60.3481 38.3551 59.0812 35.9222C58.234 34.2978 57.1419 32.168 56.7377 31.3558C56.353 30.5824 56.2636 30.4192 55.6573 29.3543C54.4992 27.3179 53.3177 26.1131 51.9226 25.5457C51.7982 25.4952 51.6971 25.4447 51.701 25.433C51.701 25.4214 51.872 25.3009 52.078 25.1649C52.7814 24.7102 53.7064 23.7969 54.3437 22.9341C54.849 22.2501 55.4164 21.2163 56.6639 18.7252C57.344 17.3572 58.0358 15.9931 58.1951 15.6938C58.3544 15.3946 58.7508 14.6096 59.0812 13.9489C59.7846 12.5343 59.804 12.4604 59.5631 12.2117L59.4154 12.0601H57.8959C57.0642 12.0601 55.9177 12.0718 55.3542 12.0873L54.3243 12.1106L54.1766 12.2467C54.095 12.3205 53.9784 12.4798 53.9201 12.6003C53.3177 13.7973 51.9575 16.4633 51.6583 17.0346C51.4523 17.431 50.9782 18.356 50.609 19.0905C49.342 21.6011 48.9262 22.2035 48.1373 22.6621C47.3211 23.1362 46.6255 23.2217 43.1783 23.2761L41.445 23.3033L41.4294 17.8857C41.4139 11.8619 41.4333 12.2389 41.1613 12.1378C41.0602 12.1029 40.454 12.0834 38.7362 12.0679L36.4394 12.0523L36.315 12.1573C36.0313 12.3982 36.0546 11.5588 36.043 20.8821C36.0391 25.4874 36.0469 31.4529 36.0663 34.1345C36.0974 39.3072 36.0896 39.1285 36.2684 39.214C36.4005 39.2723 37.3216 39.2956 39.1598 39.28C41.0369 39.2606 41.1069 39.2606 41.2312 39.1829Z" fill="#ffffff"/><path fill-rule="evenodd" clip-rule="evenodd" d="M81.0968 39.1595C82.5619 38.8137 83.312 38.1685 83.6773 36.9404C83.8755 36.2681 83.8755 36.307 83.8755 29.8362V23.7658L83.7745 23.2489C83.6462 22.5804 83.3237 21.6011 83.141 21.3096C83.1216 21.2785 83.0633 21.1697 83.0166 21.0686C82.7679 20.544 81.8002 19.4908 81.1667 19.0633C80.1952 18.4026 78.8155 17.979 77.3698 17.8857C76.6236 17.843 65.2949 17.7925 64.4671 17.8313L63.8492 17.8585L63.6899 18.0062L63.5305 18.1578V20.132C63.5305 21.2163 63.5422 22.149 63.5577 22.2073C63.5733 22.2617 63.651 22.3706 63.7287 22.4483L63.8725 22.5882L70.386 22.6037C76.8568 22.6154 76.9034 22.6154 77.2493 22.697C78.4152 22.9691 78.9748 23.6297 79.0565 24.819C79.0914 25.2892 79.107 26.2375 79.0875 26.2491C79.0798 26.253 76.577 26.2686 73.5184 26.2841C67.3391 26.3152 68.0076 26.288 66.6785 26.5756C65.909 26.7427 64.9141 27.1896 64.3816 27.6093C62.7649 28.8841 62.1353 30.6368 62.3024 33.3611C62.5123 36.6723 64.37 38.6388 67.8055 39.1829C68.575 39.3033 80.576 39.2839 81.0968 39.1595ZM69.088 34.4454C67.7589 34.3599 67.1293 33.6915 67.1254 32.3662C67.1254 31.3597 67.5024 30.7456 68.2719 30.5124C68.8781 30.3298 68.9364 30.3259 74.1713 30.3259H79.0992L79.0875 32.238C79.072 34.3599 79.0759 34.3288 78.8272 34.4143C78.6678 34.4649 69.8575 34.4959 69.088 34.4454Z" fill="#ffffff"/><path fill-rule="evenodd" clip-rule="evenodd" d="M93.3278 39.2684C93.6737 39.249 93.7126 39.2373 93.8214 39.1324L93.9419 39.0158V28.5771V18.1384L93.8019 18.0023L93.6659 17.8702L92.9975 17.8469C91.8082 17.8003 89.4881 17.808 89.3793 17.8547C89.3249 17.8819 89.2316 17.9713 89.1733 18.0568L89.0645 18.2122V28.5343C89.0645 39.5754 89.0567 39.0857 89.251 39.1946C89.4065 39.2839 92.3446 39.3345 93.3278 39.2684Z" fill="#ffffff"/><path fill-rule="evenodd" clip-rule="evenodd" d="M93.7783 15.5073C94.0076 15.2935 93.9998 15.4024 93.9998 12.8179C93.9998 10.218 94.0115 10.3462 93.7666 10.1169L93.6656 10.0198H91.5281H89.3906L89.239 10.1791C89.0408 10.3929 89.0369 10.4473 89.0525 13.0511C89.0641 15.3829 89.0641 15.3829 89.2934 15.5306C89.445 15.6317 89.4994 15.6317 91.6097 15.6122C93.6772 15.5928 93.6889 15.5889 93.7783 15.5073Z" fill="#ffffff"/></svg>`;
   const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  try { await img.decode(); } catch (e) { return; }
+  try { await img.decode(); } catch (e) { return null; }
   const W = 600, H = 600, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d'); g.drawImage(img, 0, 0, W, H);
-  const px = g.getImageData(0, 0, W, H).data, fill = [], edge = [];
-  const on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 128;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on(x, y)) { fill.push(x, y); if (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1)) edge.push(x, y); }
-  if (!fill.length) return;
-  const LW = ORB_R * .95, sc = LW / W, T = grains.attributes.tgt.array, T2 = grains.attributes.tgt2.array, K = grains.attributes.tk.array;
-  let sd = 4242; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  // the Earth as particles: coastlines traced densely, land finely dotted, oceans almost empty, a few loose specks around
-  const MASK = (() => { try { const t = ((document.getElementById('landBits') || {}).textContent || '').trim(); return t ? atob(t) : null; } catch (e) { return null; } })(), MW = 720, MH = 360;
-  const landAt = (lon, lat) => { if (!MASK) return 0; lon = ((lon + 540) % 360) - 180; const c = Math.min(MW - 1, Math.max(0, Math.floor((lon + 180) / 360 * MW))), rr = Math.min(MH - 1, Math.max(0, Math.floor((90 - lat) / 180 * MH))), k = rr * MW + c; return (MASK.charCodeAt(k >> 3) >> (k & 7)) & 1; };
-  // precomputed coast and land cells (area-weighted toward the equator), so building the globe is instant
-  const coast = [], landC = [];
-  if (MASK) for (let rr = 0; rr < MH; rr++) { const lat = 90 - (rr + .5) / MH * 180, w = Math.cos(lat / 57.2958);
-    for (let c = 0; c < MW; c++) { const lon = (c + .5) / MW * 360 - 180; if (!landAt(lon, lat) || r() > w) continue;
-      const edge = !landAt(lon + .6, lat) || !landAt(lon - .6, lat) || !landAt(lon, lat + .6) || !landAt(lon, lat - .6);
-      (edge ? coast : landC).push(lon, lat); } }
-  const put = (out, i, lon, lat, R) => { const la = lat / 57.2958, lo = lon / 57.2958; out[i] = Math.cos(la) * Math.sin(lo) * R; out[i + 1] = Math.sin(la) * R; out[i + 2] = Math.cos(la) * Math.cos(lo) * R; };
-  const globePt = (out, i) => {
-    const k = r();
-    if (k < .06 || !MASK) { const R = ORB_R * (k < .06 ? 1.12 + r() * .7 : 1); const u = r() * 2 - 1, th = r() * 6.2832, q = Math.sqrt(1 - u * u); out[i] = Math.cos(th) * q * R; out[i + 1] = u * R; out[i + 2] = Math.sin(th) * q * R; return; }
-    const R = ORB_R * (1 + (r() - .5) * .012);
-    if (k < .1) { const u = r() * 2 - 1; put(out, i, r() * 360 - 180, Math.asin(u) * 57.2958, R); return; }   // a faint scatter over the oceans
-    const L = k < .5 ? coast : landC, n = Math.floor(r() * L.length / 2) * 2;
-    put(out, i, L[n] + (r() - .5) * .5, L[n + 1] + (r() - .5) * .5, R);
-  };
-  const sph = (rad, out, i) => { const u = r() * 2 - 1, th = r() * 6.2832, q = Math.sqrt(1 - u * u); out[i] = Math.cos(th) * q * rad; out[i + 1] = u * rad; out[i + 2] = Math.sin(th) * q * rad; };
-  for (let i = 0; i < NG; i++) {
-    if (r() < .2) {                                   // the Kai icon: solid with crisp edges, a little depth
-      const L = r() < .4 ? edge : fill, k = Math.floor(r() * L.length / 2) * 2;
-      T[i * 3] = (L[k] - W / 2 + r() - .5) * sc; T[i * 3 + 1] = -(L[k + 1] - H / 2 + r() - .5) * sc; T[i * 3 + 2] = (r() - .5) * LW * .2; K[i] = 1;
-    } else { globePt(T, i * 3); K[i] = 0; }            // the Earth in particles
-    sph(ORB_R * .8 * (r() < .88 ? 1 + (r() - .5) * .02 : Math.cbrt(r())), T2, i * 3);   // one orb: a glowing shell with a soft core
-  }
-  grains.attributes.tgt.needsUpdate = grains.attributes.tgt2.needsUpdate = grains.attributes.tk.needsUpdate = true;
+  const read = () => g.getImageData(0, 0, W, H).data;
+  // the Earth's land, for the globe: the page carries the map (#landBits)
+  const mask = (() => { try { return (document.getElementById('landBits') || {}).textContent || ''; } catch (e) { return ''; } })();
+  return { read, mask, asked: HB ? HB.targets(read(), mask) : Promise.resolve(false) };   // the worker starts on it as soon as the land is done
 })();
 
 /* ---------- dust: fine specks hanging in the air, and soft out-of-focus grains close to the eye ---------- */
@@ -501,6 +337,39 @@ world.add(specks(innerWidth < 760 ? 40 : 90, 2.5, 9, 0, 3.2, 'gl_PointSize=uPx*c
         gl_FragColor=vec4(c,vA*(1.-smoothstep(.03,.25,d))); }` }));
   od.frustumCulled = false; od.renderOrder = 0; scene.add(od); }
 
+/* ---------- the land arrives ----------
+   Everything above is in place, and the graphics card compiles the shaders while the land is worked out. Where
+   the browser can compile in the background (most can), that does not hold the page up either; where it cannot,
+   they are compiled here and now, which is still before the hero is due. */
+const compiled = (async () => { try { if (renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch (e) {} })();
+const LAND = await landP.catch(e => { noHero(); throw e; });   // no land at all (neither the worker nor this page could build it): the page shows without the hero
+const heights = LAND.heights, EYE = heights[(T_N >> 1) * T_N + (T_N >> 1)] + 15;
+const hTex = new THREE.DataTexture(heights, T_N, T_N, THREE.RedFormat, THREE.FloatType);
+hTex.magFilter = hTex.minFilter = THREE.LinearFilter; hTex.wrapS = hTex.wrapT = THREE.ClampToEdgeWrapping; hTex.needsUpdate = true;
+// the same heights baked into a wide, coarser map, so the hidden ground matches the far ranges exactly
+const farTex = new THREE.DataTexture(LAND.farH, FAR_N, FAR_N, THREE.RedFormat, THREE.FloatType);
+farTex.magFilter = farTex.minFilter = THREE.LinearFilter; farTex.wrapS = farTex.wrapT = THREE.ClampToEdgeWrapping; farTex.needsUpdate = true;
+U.uHeight.value = hTex; U.uFar.value = farTex; U.uOrbC.value.y = EYE - 3;
+landGeo.setAttribute('position', new THREE.BufferAttribute(LAND.landPos, 3)); landGeo.setIndex(new THREE.BufferAttribute(LAND.landIdx, 1));
+grains.setAttribute('position', new THREE.BufferAttribute(LAND.pos, 3));
+grains.setAttribute('nrm', new THREE.BufferAttribute(LAND.nor, 3));
+grains.setAttribute('crest', new THREE.BufferAttribute(LAND.cre, 1));
+grains.setAttribute('rnd', new THREE.BufferAttribute(LAND.rn, 1));
+grains.setAttribute('pq', new THREE.BufferAttribute(LAND.pq, 3));
+const NG = LAND.pos.length / 3;
+/* scroll targets: the Kai logotype inside an orb, then one orb. Until they arrive the grains have none (the
+   shader reads zeros, as it did from the empty arrays that used to stand in). */
+logoP.then(async lg => {
+  if (!lg) return;
+  let t = await lg.asked;
+  if (t === false) t = (await builderHere()).targets(lg.read(), lg.mask, NG);   // no worker: worked out here, as before
+  if (!t) return;
+  grains.setAttribute('tgt', new THREE.BufferAttribute(t.tgt, 3));
+  grains.setAttribute('tgt2', new THREE.BufferAttribute(t.tgt2, 3));
+  grains.setAttribute('tk', new THREE.BufferAttribute(t.tk, 1));
+}).catch(() => {});
+await Promise.race([compiled, new Promise(r => setTimeout(r, 3000))]);   // never held up for long by a slow compile
+
 /* ---------- first person: standing in the valley, slowly turning on the spot to take in the panorama ---------- */
 let mx = 0, my = 0, tx = 0, ty = 0;
 addEventListener('resize', () => { if (bub) delete bub.dataset.fullW; });
@@ -544,7 +413,7 @@ function pointerOnLand() {
 }
 /* the page's chat bubble (solid): appears where #bub sits after the violet orb, then types */
 const $ = id => document.getElementById(id);
-const bub = $('bub'), bt = $('bt'), car = $('car'), BUB_TEXT = 'Kailo, move \u20ac200 to my savings account every time my salary lands.';   // the prompt the Kailo card answers
+const bub = $('bub'), bt = $('bt'), car = $('car'), BUB_TEXT = BUB_SENTENCE;
 /* four prompts type in and out in the pill, looping: 35 ms a letter, hold 2.5 s, delete 20 ms a letter, pause 0.4 s */
 const PROMPTS = ['Kailo, check that my balance covers next month\u2019s rent.', BUB_TEXT, 'Why is my balance lower than last month?', 'Show me my portfolio\u2019s best and worst performers.'];
 const PT = PROMPTS.map(p => { const ty = p.length * 35, hold = 2500, del = p.length * 20; return { p, ty, hold, del, all: ty + hold + del + 400 }; }), PT_ALL = PT.reduce((a, x) => a + x.all, 0);
@@ -691,7 +560,7 @@ function frame() {
   camera.updateMatrixWorld(); camera.matrixWorld.extractBasis(U.uCamR.value, U.uCamU.value, U.uCamF.value); U.uCamF.value.negate();
   const hr = host.getBoundingClientRect();
   if (hr.bottom > 0 && hr.top < innerHeight && !document.hidden) renderer.render(scene, camera);
-  if (!window.__loaded) { window.__loaded = true; document.documentElement.classList.add('phero-ready'); }
+  showPage();
   requestAnimationFrame(frame);
 }
 frame();

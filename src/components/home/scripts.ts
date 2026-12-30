@@ -20,6 +20,11 @@
 import type { PageScript } from "@/components/PageScripts";
 
 export const HOME_SCRIPTS: PageScript[] = [
+  // Not in the handover: starts the hero's land being worked out in a worker
+  // (phero-build.js), so the page is not held up while it is computed (team
+  // feedback doc, task 8). First, so the worker has the whole time the other
+  // scripts take to load; phero.js collects the result.
+  { src: "/assets/home/00-hero-build.js" },
   // Classic scripts, in document order.
   { src: "/assets/home/01-nav-dropdowns.js" },
   { src: "/assets/home/02-frame-safety.js" },
@@ -58,6 +63,15 @@ export const HOME_SCRIPTS: PageScript[] = [
 
 /** three.js itself, which the hero imports as "three". */
 export const THREE_SRC = "/assets/vendor/three-0.170.0/three.module.js";
+
+/** The three.js add-ons 08-card-scenes.js imports (the second is imported by
+ *  the first), so the page can fetch them ahead of time: they are otherwise
+ *  only found once that script has loaded, one after the other. */
+export const THREE_ADDONS = [
+  "/assets/vendor/three-0.170.0/addons/lights/RectAreaLightUniformsLib.js",
+  "/assets/vendor/three-0.170.0/addons/lights/RectAreaLightTexturesLib.js",
+  "/assets/vendor/three-0.170.0/addons/geometries/RoundedBoxGeometry.js",
+];
 
 // Resolves the bare "three" imports in the module scripts. The handover pointed
 // these at cdn.jsdelivr.net; the files here are byte-identical copies of the
